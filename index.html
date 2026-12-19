@@ -1,536 +1,386 @@
 <!DOCTYPE html>
 <html lang="en">
-<head> 
-   <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CIPHER // 20 - Cryptographic Puzzle Terminal</title>
-    <style>
-        :root {
-            --bg-color: #0d1117;
-            --panel-bg: #161b22;
-            --border-color: #30363d;
-            --text-main: #c9d1d9;
-            --text-muted: #8b949e;
-            --accent: #58a6ff;
-            --success: #3fb950;
-            --warning: #d29922;
-            --danger: #f85149;
-            --font-mono: 'Courier New', Courier, monospace;
-        }
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIPHER // 20 - Cryptographic Puzzle Terminal</title>
+  <style>
+    :root {
+      --bg-color: #0d1117;
+      --panel-bg: #161b22;
+      --border-color: #30363d;
+      --text-main: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+      --font-mono: 'Courier New', Courier, monospace;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            line-height: 1.6;
-            display: flex;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
 
-        .container {
-            width: 100%;
-            max-width: 850px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
+    .container {
+      width: 100%;
+      max-width: 850px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--panel-bg);
-            padding: 15px 25px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-        }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-bg);
+      padding: 15px 25px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
 
-        .brand {
-            font-family: var(--font-mono);
-            font-size: 1.4rem;
-            font-weight: bold;
-            color: var(--accent);
-            letter-spacing: 2px;
-        }
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--accent);
+      letter-spacing: 2px;
+    }
 
-        .stats {
-            display: flex;
-            gap: 20px;
-            font-family: var(--font-mono);
-            font-size: 0.95rem;
-        }
+    .stats {
+      display: flex;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+    }
 
-        .stat-box span {
-            color: var(--accent);
-            font-weight: bold;
-        }
+    .stat-box span {
+      color: var(--accent);
+      font-weight: bold;
+    }
 
-        .main-panel {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 30px;
-            position: relative;
-        }
+    .main-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 30px;
+      position: relative;
+    }
 
-        .level-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border-color);
-        }
+    .level-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
 
-        .level-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-        }
+    .level-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
 
-        .level-badge {
-            font-family: var(--font-mono);
-            background: rgba(88, 166, 255, 0.15);
-            color: var(--accent);
-            padding: 4px 10px;
-            border-radius: 4px;
-            font-size: 0.85rem;
-        }
+    .level-badge {
+      font-family: var(--font-mono);
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
 
-        .puzzle-prompt {
-            font-size: 1.1rem;
-            margin-bottom: 20px;
-        }
+    .puzzle-prompt {
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+    }
 
-        .cipher-block {
-            background: #090c10;
-            border: 1px solid var(--border-color);
-            border-left: 4px solid var(--accent);
-            padding: 18px;
-            font-family: var(--font-mono);
-            font-size: 1.15rem;
-            margin-bottom: 25px;
-            word-break: break-word;
-            white-space: pre-wrap;
-            user-select: all;
-        }
+    .cipher-block {
+      background: #090c10;
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent);
+      padding: 18px;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      margin-bottom: 25px;
+      word-break: break-word;
+      white-space: pre-wrap;
+      user-select: all;
+    }
 
-        .input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
 
-        input[type="text"] {
-            flex: 1;
-            background: #0d1117;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 12px 16px;
-            font-family: var(--font-mono);
-            font-size: 1rem;
-            border-radius: 6px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
+    input[type="text"] {
+      flex: 1;
+      background: #0d1117;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
 
-        input[type="text"]:focus {
-            border-color: var(--accent);
-        }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
 
-        button {
-            background: var(--accent);
-            color: #0d1117;
-            border: none;
-            padding: 12px 24px;
-            font-weight: bold;
-            font-size: 1rem;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: opacity 0.2s;
-        }
+    button {
+      background: var(--accent);
+      color: #0d1117;
+      border: none;
+      padding: 12px 24px;
+      font-weight: bold;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
 
-        button:hover {
-            opacity: 0.9;
-        }
+    button:hover {
+      opacity: 0.9;
+    }
 
-        button.secondary {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 8px 16px;
-            font-size: 0.9rem;
-        }
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 16px;
+      font-size: 0.9rem;
+    }
 
-        button.secondary:hover {
-            border-color: var(--text-muted);
-        }
+    button.secondary:hover {
+      border-color: var(--text-muted);
+    }
 
-        .feedback {
-            font-family: var(--font-mono);
-            font-size: 0.95rem;
-            min-height: 24px;
-            margin-bottom: 15px;
-        }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-        .feedback.error { color: var(--danger); }
-        .feedback.success { color: var(--success); }
-        .feedback.bonus { color: var(--warning); }
+    .feedback {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      min-height: 24px;
+      margin-bottom: 15px;
+    }
 
-        .controls-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 1px solid var(--border-color);
-        }
+    .feedback.error {
+      color: var(--danger);
+    }
 
-        .hint-box {
-            margin-top: 15px;
-            padding: 12px;
-            background: rgba(210, 153, 34, 0.1);
-            border: 1px solid rgba(210, 153, 34, 0.4);
-            border-radius: 6px;
-            color: var(--warning);
-            font-size: 0.95rem;
-            display: none;
-        }
+    .feedback.success {
+      color: var(--success);
+    }
 
-        .bonus-panel {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 20px;
-        }
+    .feedback.bonus {
+      color: var(--warning);
+    }
 
-        .bonus-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-color);
+      gap: 15px;
+      flex-wrap: wrap;
+    }
 
-        .bonus-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 10px;
-            margin-top: 15px;
-        }
+    .hint-box {
+      margin-top: 15px;
+      padding: 12px;
+      background: rgba(210, 153, 34, 0.1);
+      border: 1px solid rgba(210, 153, 34, 0.4);
+      border-radius: 6px;
+      color: var(--warning);
+      font-size: 0.95rem;
+      display: none;
+    }
 
-        .bonus-card {
-            background: #0d1117;
-            border: 1px solid var(--border-color);
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-        }
+    .bonus-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+    }
 
-        .bonus-card.unlocked {
-            border-color: var(--warning);
-        }
+    .bonus-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
 
-        .bonus-card h4 {
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
 
-        .bonus-card.unlocked h4 {
-            color: var(--warning);
-        }
+    .bonus-card {
+      background: #0d1117;
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
 
-        .level-nav {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 10px;
-        }
+    .bonus-card.unlocked {
+      border-color: var(--warning);
+    }
 
-        .nav-dot {
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #0d1117;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
+    .bonus-card h4 {
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
 
-        .nav-dot.completed {
-            border-color: var(--success);
-            color: var(--success);
-        }
+    .bonus-card.unlocked h4 {
+      color: var(--warning);
+    }
 
-        .nav-dot.active {
-            background: var(--accent);
-            color: #0d1117;
-            font-weight: bold;
-            border-color: var(--accent);
-        }
+    .level-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
 
-        .nav-dot.locked {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
+    .nav-dot {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d1117;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
 
-        /* Hidden clue in CSS: SECRET CODE #1 -> OVERRIDE77 */
-        .footer-note {
-            text-align: center;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 10px;
-        }
-    </style>
+    .nav-dot.completed {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .nav-dot.active {
+      background: var(--accent);
+      color: #0d1117;
+      font-weight: bold;
+      border-color: var(--accent);
+    }
+
+    .nav-dot.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Hidden clue in CSS: SECRET CODE #1 -> OVERRIDE77 */
+    .footer-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+  </style>
 </head>
 <body>
-
-<div class="container">
+  <div class="container">
     <header>
-        <div class="brand">CIPHER // 20</div>
-        <div class="stats">
-            <div class="stat-box">LEVEL: <span id="stat-level">1/20</span></div>
-            <div class="stat-box">SCORE: <span id="stat-score">0</span></div>
-            <div class="stat-box">SECRETS: <span id="stat-secrets">0/5</span></div>
-        </div>
+      <div class="brand">CIPHER // 20</div>
+      <div class="stats">
+        <div class="stat-box">LEVEL: <span id="stat-level">1/20</span></div>
+        <div class="stat-box">SCORE: <span id="stat-score">0</span></div>
+        <div class="stat-box">SECRETS: <span id="stat-secrets">0/5</span></div>
+      </div>
     </header>
 
     <div class="main-panel">
-        <div class="level-header">
-            <div class="level-title" id="level-title">Loading...</div>
-            <div class="level-badge" id="level-category">CATEGORY</div>
-        </div>
-
-        <div class="puzzle-prompt" id="puzzle-prompt"></div>
-        <div class="cipher-block" id="cipher-block"></div>
-
-        <div class="input-group">
-            <input type="text" id="answer-input" placeholder="Enter solution or secret code..." autocomplete="off">
-            <button id="submit-btn">DECRYPT</button>
-        </div>
-
-        <div class="feedback" id="feedback"></div>
-
-        <div class="hint-box" id="hint-box"></div>
-
-        <div class="controls-bar">
-            <button class="secondary" id="hint-btn">Request Hint (-50 pts)</button>
-            <div class="level-nav" id="level-nav"></div>
-        </div>
+      <div class="level-header">
+        <div class="level-title" id="level-title">Loading...</div>
+        <div class="level-badge" id="level-category">CATEGORY</div>
+      </div>
+      <div class="puzzle-prompt" id="puzzle-prompt"></div>
+      <div class="cipher-block" id="cipher-block"></div>
+      <div class="input-group">
+        <input type="text" id="answer-input" placeholder="Enter solution or secret code..." autocomplete="off">
+        <button id="submit-btn">DECRYPT</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="hint-box" id="hint-box"></div>
+      <div class="controls-bar">
+        <button class="secondary" id="hint-btn">Request Hint (-50 pts)</button>
+        <div class="level-nav" id="level-nav"></div>
+      </div>
     </div>
 
     <div class="bonus-panel">
-        <div class="bonus-header">
-            <h3>CLASSIFIED VAULT & SECRET CODES</h3>
-            <button class="secondary" id="reset-btn" style="color: var(--danger); border-color: rgba(248,81,73,0.4);">Reset Progress</button>
-        </div>
-        <p style="font-size: 0.9rem; color: var(--text-muted);">
-            Secret codes are hidden within puzzle texts, page source, and terminal logs. Enter any secret code directly into the main decryption box above to unlock bonus points and lore files.
-        </p>
-        <div class="bonus-grid" id="bonus-grid"></div>
+      <div class="bonus-header">
+        <h3>CLASSIFIED VAULT & SECRET CODES</h3>
+        <button class="secondary" id="reset-btn" style="color: var(--danger); border-color: rgba(248,81,73,0.4);">Reset Progress</button>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        Secret codes are hidden within puzzle texts, page source, and terminal logs. Enter any secret code directly into the main decryption box above to unlock bonus points and lore files.
+      </p>
+      <div class="bonus-grid" id="bonus-grid"></div>
     </div>
 
     <div class="footer-note">
-        SYSTEM BUILD 20.4.9 // Inspect everything. Trust nothing.
+      SYSTEM BUILD 20.4.9 // Inspect everything. Trust nothing.
     </div>
-</div>
+  </div>
 
-<!-- SECRET CODE #2: GHOSTPROTOCOL -->
-<script>
+  <!-- SECRET CODE #2: GHOSTPROTOCOL -->
+  <script>
     console.log("%c[SYSTEM TERMINAL] Unauthorized inspection detected. Log code: DEVCONSOLE99", "color: #58a6ff; font-weight: bold; font-size: 14px;");
 
     const LEVELS = [
-        {
-id: 1,
-title: "The Shift",
-category: "CLASSICAL CIPHER",
-prompt: "Julius Caesar protected his military messages by shifting the alphabet. Shift each letter backward by 3.",
-cipher: "WKH ILUVW NHB LV REVLGLDQ",
-answer: ["OBSIDIAN", "THE FIRST KEY IS OBSIDIAN"],
-hint: "D becomes A, E becomes B. Focus on the final word."
-},
-{
-id: 2,
-title: "A1Z26",
-category: "SUBSTITUTION",
-prompt: "Numbers represent positions in the standard English alphabet (A=1, Z=26). Decode the target word.",
-cipher: "16 - 1 - 18 - 1 - 4 - 15 - 24",
-answer: ["PARADOX"],
-hint: "16 is P. 1 is A."
-},
-{
-id: 3,
-title: "The Next Link",
-category: "SEQUENCE LOGIC",
-prompt: "Identify the missing number in this dual-interleaved sequence.",
-cipher: "2, 100, 6, 95, 18, 90, 54, 85, [ ? ]",
-answer: ["162"],
-hint: "Look at every second number: 2, 6, 18, 54... Each is multiplied by 3."
-},
-{
-id: 4,
-title: "Mirror Text",
-category: "ATBASH CIPHER",
-prompt: "In the Atbash cipher, the alphabet is reversed (A=Z, B=Y, C=X). Decrypt the passphrase.",
-cipher: "HVXIVG RH NVWRXRMV (Bonus Code: VILWVW)",
-answer: ["SECRET IS MEDICINE", "MEDICINE"],
-hint: "H=S, V=E, X=C. Also note the bonus code inside the cipher block!"
-},
-{
-id: 5,
-title: "Machine Tongue",
-category: "BINARY / ASCII",
-prompt: "Convert these 8-bit binary bytes into ASCII characters.",
-cipher: "01010110 01001111 01010010 01010100 01000101 01011000",
-answer: ["VORTEX"],
-hint: "01000001 is 65 ('A'). 01010110 is 86 ('V')."
-},
-{
-id: 6,
-title: "The Liar's Door",
-category: "DEDUCTIVE LOGIC",
-prompt: "Three guards stand before three doors: Red, Blue, and Green. Only ONE guard tells the truth.\n- Guard 1: 'The exit is behind the Red door.'\n- Guard 2: 'The exit is NOT behind the Blue door.'\n- Guard 3: 'Guard 1 is lying.'\nWhich color door hides the exit?",
-cipher: "RED // BLUE // GREEN",
-answer: ["BLUE"],
-hint: "Guard 1 and Guard 3 contradict each other, so one of them MUST be telling the truth. That means Guard 2 is lying."
-},
-{
-id: 7,
-title: "Hexadecimal Ghost",
-category: "BASE-16",
-prompt: "Decode this hexadecimal string into plain English text.",
-cipher: "4C 41 42 59 52 49 4E 54 48",
-answer: ["LABYRINTH"],
-hint: "Hex 41 = Decimal 65 = ASCII 'A'."
-},
-{
-id: 8,
-title: "Acrostic Shadow",
-category: "STEGANOGRAPHY",
-prompt: "The message isn't what the sentences say—it's how they begin.",
-cipher: "Shadows creep across the floor,\nAlways watching every door.\nNever speak a single word,\nCrows will carry what they heard.\nTime dissolves inside the dark,\nUnderstanding leaves its mark,\nMemories fade into the night.",
-answer: ["SANCTUM"],
-hint: "Read the first letter of each line vertically."
-},
-{
-id: 9,
-title: "Boolean Gates",
-category: "DIGITAL LOGIC",
-prompt: "Evaluate the final output (1 or 0) given: A = 1, B = 0, C = 1.",
-cipher: "( (A AND B) OR (NOT B AND C) ) XOR (A AND C)",
-answer: ["0"],
-hint: "(1 AND 0)=0. (NOT 0 AND 1)=1. Left side is (0 OR 1)=1. Right side is (1 AND 1)=1. 1 XOR 1 = 0."
-},
-{
-id: 10,
-title: "Rail Fence",
-category: "TRANSPOSITION",
-prompt: "This text was written in a zig-zag pattern across 2 rails and read off row by row. Reconstruct the word.",
-cipher: "P H N T M\n A O M",
-answer: ["PHANTOM"],
-hint: "Alternate taking one letter from the top row and one from the bottom row: P-A-H-O..."
-},
-{
-id: 11,
-title: "Prime Clock",
-category: "MODULAR ARITHMETIC",
-prompt: "If it is currently 9:00 on a standard 12-hour clock, what hour will it be in 1,000 hours?",
-cipher: "(9 + 1000) mod 12 = ?",
-answer: ["1", "1:00"],
-hint: "Divide 1000 by 12 and find the remainder. Add that remainder to 9."
-},
-{
-id: 12,
-title: "Vigenère Lock",
-category: "POLYALPHABETIC CIPHER",
-prompt: "Decrypt the ciphertext using the repeating keyword: KEY",
-cipher: "CIPHERTEXT: RIJVS\nKEYWORD:    KEYKE",
-answer: ["HELLO"],
-hint: "Subtract the keyword letter's position (K=10, E=4, Y=24) from the ciphertext letter (R=17 -> 17-10=7 -> H)."
-},
-{
-id: 13,
-title: "Chemical Spelling",
-category: "PERIODIC TABLE",
-prompt: "Convert these atomic numbers into their element symbols to spell a word.",
-cipher: "74 - 53 - 90 - 68",
-answer: ["WITHER"],
-hint: "74 is Tungsten (W), 53 is Iodine (I)..."
-},
-{
-id: 14,
-title: "Keyboard Shift",
-category: "QWERTY CIPHER",
-prompt: "Every letter was typed one key to the RIGHT of the intended letter on a standard US QWERTY keyboard.",
-cipher: "E U T R S F",
-answer: ["WIZARD"],
-hint: "Look one key to the left of E (W), U (I), T (Z)..."
-},
-{
-id: 15,
-title: "The Safe Combination",
-category: "NUMBER DEDUCTION",
-prompt: "Find the 3-digit PIN using these clues:\n1. [6, 8, 2] - One digit is right and in its place.\n2. [6, 1, 4] - One digit is right, but in the wrong place.\n3. [2, 0, 6] - Two digits are right, both in wrong places.\n4. [7, 3, 8] - Nothing is correct.\n5. [7, 8, 0] - One digit is right, in the wrong place.",
-cipher: "[ ? - ? - ? ]",
-answer: ["042"],
-hint: "Clue 4 eliminates 7, 3, 8. Clue 5 tells you 0 is in the code, and from Clue 3 it must be in the first position."
-},
-{
-id: 16,
-title: "Base64 Payload",
-category: "ENCODING",
-prompt: "Decode this standard Base64 string.",
-cipher: "Q0hST05PUw==",
-answer: ["CHRONOS"],
-hint: "In Base64, 'Q0hS' decodes to 'CHR'."
-},
-{
-id: 17,
-title: "Roman Math",
-category: "NUMERAL SYSTEMS",
-prompt: "Solve the equation and write the answer as a standard integer.",
-cipher: "(MCMXCIX - MDCCLXXVI) + XLII",
-answer: ["265"],
-hint: "MCMXCIX = 1999. MDCCLXXVI = 1776. XLII = 42."
-},
-{
-id: 18,
-title: "Polybius Grid",
-category: "COORDINATE CIPHER",
-prompt: "Using a standard 5x5 Polybius square (I/J share cell 24), decode the row-column pairs.",
-cipher: "15 13 23 34 15 43",
-answer: ["ECHOES"],
-hint: "Row 1, Col 5 = E. Row 1, Col 3 = C."
-},
-{
-id: 19,
-title: "The Ouroboros",
-category: "META-PUZZLE",
-prompt: "Take the FIRST letter of your answer to Level 1, the SECOND letter of Level 2, the THIRD letter of Level 5, and the FOURTH letter of Level 7.",
-cipher: "L1[1] + L2[2] + L5[3] + L7[4]",
-answer: ["OARY"],
-hint: "L1=OBSIDIAN (O), L2=PARADOX (A), L5=VORTEX (R), L7=LABYRINTH (Y)."
-},
-{
-id: 20,
-title: "The Architect's Singularity",
-category: "FINAL BOSS",
-prompt: "Combine all layers:\n1. Decode Base64: U0hBRE9X\n2. Reverse the resulting word.\n3. Apply a Caesar shift of +1 to each letter.\n4. Append the number of levels in this game.",
-cipher: "FINAL OVERRIDE SEQUENCE",
-answer: ["XPEBIT20"],
-hint: "U0hBRE9X = SHADOW. Reversed = WODAHS. Shifted +1 = XPEBIT. Append 20."
-}
+      { id: 1, title: "The Shift", category: "CLASSICAL CIPHER", prompt: "Julius Caesar protected his military messages by shifting the alphabet. Shift each letter backward by 3.", cipher: "WKH ILUVW NHB LV REVLGLDQ", answer: ["OBSIDIAN", "THE FIRST KEY IS OBSIDIAN"], hint: "D becomes A, E becomes B. Focus on the final word." },
+      { id: 2, title: "A1Z26", category: "SUBSTITUTION", prompt: "Numbers represent positions in the standard English alphabet (A=1, Z=26). Decode the target word.", cipher: "16 - 1 - 18 - 1 - 4 - 15 - 24", answer: ["PARADOX"], hint: "16 is P. 1 is A." },
+      { id: 3, title: "The Next Link", category: "SEQUENCE LOGIC", prompt: "Identify the missing number in this dual-interleaved sequence.", cipher: "2, 100, 6, 95, 18, 90, 54, 85, [ ? ]", answer: ["162"], hint: "Look at every second number: 2, 6, 18, 54... Each is multiplied by 3." },
+      { id: 4, title: "Mirror Text", category: "ATBASH CIPHER", prompt: "In the Atbash cipher, the alphabet is reversed (A=Z, B=Y, C=X). Decrypt the passphrase.", cipher: "HVXIVG RH NVWRXRMV (Bonus Code: VILWVW)", answer: ["SECRET IS MEDICINE", "MEDICINE"], hint: "H=S, V=E, X=C. Also note the bonus code inside the cipher block!" },
+{ id: 5, title: "Machine Tongue", category: "BINARY / ASCII", prompt: "Convert these 8-bit binary bytes into ASCII characters.", cipher: "01010110 01001111 01010010 01010100 01000101 01011000", answer: ["VORTEX"], hint: "01000001 is 65 ('A'). 01010110 is 86 ('V')." },
+{ id: 6, title: "The Liar's Door", category: "DEDUCTIVE LOGIC", prompt: "Three guards stand before three doors: Red, Blue, and Green. Only ONE guard tells the truth.\n- Guard 1: 'The exit is behind the Red door.'\n- Guard 2: 'The exit is NOT behind the Blue door.'\n- Guard 3: 'Guard 1 is lying.'\nWhich color door hides the exit?", cipher: "RED // BLUE // GREEN", answer: ["BLUE"], hint: "Guard 1 and Guard 3 contradict each other, so one of them MUST be telling the truth. That means Guard 2 is lying." },
+{ id: 7, title: "Hexadecimal Ghost", category: "BASE-16", prompt: "Decode this hexadecimal string into plain English text.", cipher: "4C 41 42 59 52 49 4E 54 48", answer: ["LABYRINTH"], hint: "Hex 41 = Decimal 65 = ASCII 'A'." },
+{ id: 8, title: "Acrostic Shadow", category: "STEGANOGRAPHY", prompt: "The message isn't what the sentences say—it's how they begin.", cipher: "Shadows creep across the floor,\nAlways watching every door.\nNever speak a single word,\nCrows will carry what they heard.\nTime dissolves inside the dark,\nUnderstanding leaves its mark,\nMemories fade into the night.", answer: ["SANCTUM"], hint: "Read the first letter of each line vertically." },
+{ id: 9, title: "Boolean Gates", category: "DIGITAL LOGIC", prompt: "Evaluate the final output (1 or 0) given: A = 1, B = 0, C = 1.", cipher: "( (A AND B) OR (NOT B AND C) ) XOR (A AND C)", answer: ["0"], hint: "(1 AND 0)=0. (NOT 0 AND 1)=1. Left side is (0 OR 1)=1. Right side is (1 AND 1)=1. 1 XOR 1 = 0." },
+{ id: 10, title: "Rail Fence", category: "TRANSPOSITION", prompt: "This text was written in a zig-zag pattern across 2 rails and read off row by row. Reconstruct the word.", cipher: "P H N T M\n A O M", answer: ["PHANTOM"], hint: "Alternate taking one letter from the top row and one from the bottom row: P-A-H-O..." },
+{ id: 11, title: "Prime Clock", category: "MODULAR ARITHMETIC", prompt: "If it is currently 9:00 on a standard 12-hour clock, what hour will it be in 1,000 hours?", cipher: "(9 + 1000) mod 12 = ?", answer: ["1", "1:00"], hint: "Divide 1000 by 12 and find the remainder. Add that remainder to 9." },
+{ id: 12, title: "Vigenère Lock", category: "POLYALPHABETIC CIPHER", prompt: "Decrypt the ciphertext using the repeating keyword: KEY", cipher: "CIPHERTEXT: RIJVS\nKEYWORD: KEYKE", answer: ["HELLO"], hint: "Subtract the keyword letter's position (K=10, E=4, Y=24) from the ciphertext letter (R=17 -> 17-10=7 -> H)." },
+{ id: 13, title: "Chemical Spelling", category: "PERIODIC TABLE", prompt: "Convert these atomic numbers into their element symbols to spell a word.", cipher: "74 - 53 - 90 - 68", answer: ["WITHER"], hint: "74 is Tungsten (W), 53 is Iodine (I)..." },
+{ id: 14, title: "Keyboard Shift", category: "QWERTY CIPHER", prompt: "Every letter was typed one key to the RIGHT of the intended letter on a standard US QWERTY keyboard.", cipher: "E U T R S F", answer: ["WIZARD"], hint: "Look one key to the left of E (W), U (I), T (Z)..." },
+{ id: 15, title: "The Safe Combination", category: "NUMBER DEDUCTION", prompt: "Find the 3-digit PIN using these clues:\n1. [6, 8, 2] - One digit is right and in its place.\n2. [6, 1, 4] - One digit is right, but in the wrong place.\n3. [2, 0, 6] - Two digits are right, both in wrong places.\n4. [7, 3, 8] - Nothing is correct.\n5. [7, 8, 0] - One digit is right, in the wrong place.", cipher: "[ ? - ? - ? ]", answer: ["042"], hint: "Clue 4 eliminates 7, 3, 8. Clue 5 tells you 0 is in the code, and from Clue 3 it must be in the first position." },
+{ id: 16, title: "Base64 Payload", category: "ENCODING", prompt: "Decode this standard Base64 string.", cipher: "Q0hST05PUw==", answer: ["CHRONOS"], hint: "In Base64, 'Q0hS' decodes to 'CHR'." },
+{ id: 17, title: "Roman Math", category: "NUMERAL SYSTEMS", prompt: "Solve the equation and write the answer as a standard integer.", cipher: "(MCMXCIX - MDCCLXXVI) + XLII", answer: ["265"], hint: "MCMXCIX = 1999. MDCCLXXVI = 1776. XLII = 42." },
+{ id: 18, title: "Polybius Grid", category: "COORDINATE CIPHER", prompt: "Using a standard 5x5 Polybius square (I/J share cell 24), decode the row-column pairs.", cipher: "15 13 23 34 15 43", answer: ["ECHOES"], hint: "Row 1, Col 5 = E. Row 1, Col 3 = C." },
+{ id: 19, title: "The Ouroboros", category: "META-PUZZLE", prompt: "Take the FIRST letter of your answer to Level 1, the SECOND letter of Level 2, the THIRD letter of Level 5, and the FOURTH letter of Level 7.", cipher: "L1[1] + L2[2] + L5[3] + L7[4]", answer: ["OARY"], hint: "L1=OBSIDIAN (O), L2=PARADOX (A), L5=VORTEX (R), L7=LABYRINTH (Y)." },
+{ id: 20, title: "The Architect's Singularity", category: "FINAL BOSS", prompt: "Combine all layers:\n1. Decode Base64: U0hBRE9X\n2. Reverse the resulting word.\n3. Apply a Caesar shift of +1 to each letter.\n4. Append the number of levels in this game.", cipher: "FINAL OVERRIDE SEQUENCE", answer: ["XPEBIT20"], hint: "U0hBRE9X = SHADOW. Reversed = WODAHS. Shifted +1 = XPEBIT. Append 20." }
 ];
 const SECRETS = [
 { code: "OVERRIDE77", name: "CSS Inspector", desc: "Found hidden inside the stylesheet rules.", points: 250 },
@@ -580,17 +430,16 @@ const elStatSecrets = document.getElementById("stat-secrets");
 const elResetBtn = document.getElementById("reset-btn");
 function render() {
 const lvl = LEVELS.find(l => l.id === state.currentLevel);
-elLevelTitle.textContent = `Level ${lvl.id}: ${lvl.title}`;
-elStatLevel.textContent = `${state.currentLevel}/${LEVELS.length}`;
-elStatSecrets.textContent = `${state.unlockedSecrets.length}/${SECRETS.length}`;
-
+elLevelTitle.textContent = Level ${lvl.id}: ${lvl.title};
+elLevelCategory.textContent = lvl.category;
+elPuzzlePrompt.textContent = lvl.prompt;
 elCipherBlock.textContent = lvl.cipher;
 elStatLevel.textContent = ${state.currentLevel}/${LEVELS.length};
 elStatScore.textContent = state.score;
 elStatSecrets.textContent = ${state.unlockedSecrets.length}/${SECRETS.length};
 // Hint visibility
 if (state.usedHints.includes(lvl.id)) {
-elHintBox.textContent = `HINT: ${lvl.hint}`;
+elHintBox.textContent = HINT: ${lvl.hint};
 elHintBox.style.display = "block";
 elHintBtn.disabled = true;
 elHintBtn.textContent = "Hint Unlocked";
@@ -624,18 +473,17 @@ elBonusGrid.innerHTML = "";
 SECRETS.forEach(sec => {
 const unlocked = state.unlockedSecrets.includes(sec.code);
 const card = document.createElement("div");
-card.className = `bonus-card ${unlocked ? "unlocked" : ""}`;
-card.innerHTML = `
-  <h4>${unlocked ? `★ ${sec.name}` : "🔒 ENCRYPTED FILE"}</h4>
-  <p style="color: var(--text-muted); margin-bottom: 6px;">${unlocked ? sec.desc : "Find & enter secret code to unlock."}</p>
-  <div style="font-family: var(--font-mono); color: ${unlocked ? "var(--warning)" : "var(--text-muted)"};">${unlocked ? `+${sec.points} PTS` : "??? PTS"}</div>
+card.className = bonus-card ${unlocked ? "unlocked" : ""};
+card.innerHTML = <h4>${unlocked ?★ ${sec.name}` : "🔒 ENCRYPTED FILE"}
+${unlocked ? sec.desc : "Find & enter secret code to unlock."}
+<div style="font-family: var(--font-mono); color: ${unlocked ? "var(--warning)" : "var(--text-muted)"};">${unlocked ? +${sec.points} PTS : "??? PTS"}
 `;
 elBonusGrid.appendChild(card);
 });
 }
 function showFeedback(msg, type) {
 elFeedback.textContent = msg;
-elFeedback.className = `feedback ${type}`;
+elFeedback.className = feedback ${type};
 }
 function handleSubmission() {
 const raw = elInput.value.trim().toUpperCase();
@@ -648,9 +496,9 @@ state.unlockedSecrets.push(secretMatch.code);
 state.score += secretMatch.points;
 saveState();
 render();
-showFeedback(`[SECRET UNLOCKED] ${secretMatch.name}: +${secretMatch.points} bonus points!`, "bonus");
+showFeedback([SECRET UNLOCKED] ${secretMatch.name}: +${secretMatch.points} bonus points!, "bonus");
 } else {
-showFeedback(`[NOTICE] Secret code "${raw}" has already been redeemed.`, "bonus");
+showFeedback([NOTICE] Secret code "${raw}" has already been redeemed., "bonus");
 }
 elInput.value = "";
 return;
@@ -671,9 +519,9 @@ state.currentLevel++;
 if (state.currentLevel > state.maxUnlocked) {
 state.maxUnlocked = state.currentLevel;
 }
-showFeedback(`ACCESS GRANTED. Advancing to Level ${state.currentLevel}...`, "success");
+showFeedback(ACCESS GRANTED. Advancing to Level ${state.currentLevel}..., "success");
 } else {
-showFeedback(`ALL 20 LEVELS DECRYPTED! Final Score: ${state.score}. Check the Vault for remaining secrets!`, "success");
+showFeedback(ALL 20 LEVELS DECRYPTED! Final Score: ${state.score}. Check the Vault for remaining secrets!, "success");
 }
 elInput.value = "";
 saveState();
