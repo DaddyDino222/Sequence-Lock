@@ -7,7 +7,7 @@ A lightweight, single-file browser-based cryptographic puzzle game. Test your co
 ---
 
 ## 🎮 Play Online
-**[Play CIPHER // 20 Live]([#](https://daddydino222.github.io/cipher-20/))** *(Replace `#` with your GitHub Pages URL once deployed)*
+**[Play CIPHER // 20 Live]([(https://daddydino222.github.io/cipher-20/)])** *(Replace `#` with your GitHub Pages URL once deployed)*
 
 ---
 
