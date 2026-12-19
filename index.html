@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CIPHER // 20 - Cryptographic Puzzle Terminal</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PARADOX // Opposite Protocol</title>
   <style>
     :root {
-      --bg-color: #0d1117;
-      --panel-bg: #161b22;
-      --border-color: #30363d;
-      --text-main: #c9d1d9;
-      --text-muted: #8b949e;
-      --accent: #58a6ff;
-      --success: #3fb950;
-      --warning: #d29922;
-      --danger: #f85149;
-      --font-mono: 'Courier New', Courier, monospace;
+      --bg: #0b0d12;
+      --panel: #141821;
+      --border: #262d3d;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --accent: #38bdf8;
+      --danger: #f43f5e;
+      --safe: #10b981;
+      --warn: #f59e0b;
+      --mono: 'Courier New', Courier, monospace;
     }
 
     * {
@@ -25,540 +25,773 @@
     }
 
     body {
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 850px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+      user-select: none;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--panel-bg);
-      padding: 15px 25px;
-      border: 1px solid var(--border-color);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
       border-radius: 8px;
+      font-family: var(--mono);
     }
 
-    .brand {
-      font-family: var(--font-mono);
-      font-size: 1.4rem;
+    .title {
       font-weight: bold;
+      letter-spacing: 1.5px;
       color: var(--accent);
-      letter-spacing: 2px;
+      font-size: 1.1rem;
     }
 
-    .stats {
+    .hud {
       display: flex;
       gap: 20px;
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-    }
-
-    .stat-box span {
-      color: var(--accent);
-      font-weight: bold;
-    }
-
-    .main-panel {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 30px;
-      position: relative;
-    }
-
-    .level-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .level-title {
-      font-size: 1.3rem;
-      font-weight: 600;
-    }
-
-    .level-badge {
-      font-family: var(--font-mono);
-      background: rgba(88, 166, 255, 0.15);
-      color: var(--accent);
-      padding: 4px 10px;
-      border-radius: 4px;
-      font-size: 0.85rem;
-    }
-
-    .puzzle-prompt {
-      font-size: 1.1rem;
-      margin-bottom: 20px;
-      white-space: pre-wrap;
-    }
-
-    .cipher-block {
-      background: #090c10;
-      border: 1px solid var(--border-color);
-      border-left: 4px solid var(--accent);
-      padding: 18px;
-      font-family: var(--font-mono);
-      font-size: 1.15rem;
-      margin-bottom: 25px;
-      word-break: break-word;
-      white-space: pre-wrap;
-      user-select: all;
-    }
-
-    .input-group {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
-    input[type="text"] {
-      flex: 1;
-      background: #0d1117;
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 12px 16px;
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      border-radius: 6px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input[type="text"]:focus {
-      border-color: var(--accent);
-    }
-
-    button {
-      background: var(--accent);
-      color: #0d1117;
-      border: none;
-      padding: 12px 24px;
-      font-weight: bold;
-      font-size: 1rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    button:hover {
-      opacity: 0.9;
-    }
-
-    button.secondary {
-      background: transparent;
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 8px 16px;
       font-size: 0.9rem;
     }
 
-    button.secondary:hover {
-      border-color: var(--text-muted);
+    .hud span {
+      color: var(--text);
+      font-weight: bold;
     }
 
-    .feedback {
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      min-height: 24px;
-      margin-bottom: 15px;
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #07090d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
     }
 
-    .feedback.error { color: var(--danger); }
-    .feedback.success { color: var(--success); }
-    .feedback.bonus { color: var(--warning); }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
 
     .controls-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 20px;
-      padding-top: 15px;
-      border-top: 1px solid var(--border-color);
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .hint-box {
-      margin-top: 15px;
-      padding: 12px;
-      background: rgba(210, 153, 34, 0.1);
-      border: 1px solid rgba(210, 153, 34, 0.4);
-      border-radius: 6px;
-      color: var(--warning);
-      font-size: 0.95rem;
-      display: none;
-    }
-
-    .bonus-panel {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
       border-radius: 8px;
-      padding: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
 
-    .bonus-header {
+    .btn-group {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .bonus-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
       gap: 10px;
-      margin-top: 15px;
     }
 
-    .bonus-card {
-      background: #0d1117;
-      border: 1px solid var(--border-color);
-      padding: 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-    }
-
-    .bonus-card.unlocked {
-      border-color: var(--warning);
-    }
-
-    .bonus-card h4 {
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .bonus-card.unlocked h4 {
-      color: var(--warning);
-    }
-
-    .level-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .nav-dot {
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0d1117;
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
+    button {
+      background: #1e2533;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
       cursor: pointer;
-      color: var(--text-muted);
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .nav-dot.completed {
-      border-color: var(--success);
-      color: var(--success);
-    }
-
-    .nav-dot.active {
-      background: var(--accent);
-      color: #0d1117;
-      font-weight: bold;
+    button:hover {
+      background: #283144;
       border-color: var(--accent);
     }
 
-    .nav-dot.locked {
-      opacity: 0.4;
-      cursor: not-allowed;
+    .mobile-controls {
+      display: none;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
     }
 
-    /* Hidden clue in CSS: SECRET CODE #1 -> OVERRIDE77 */
-    .footer-note {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 10px;
+    .mobile-btn {
+      flex: 1;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 650px) {
+      .mobile-controls {
+        display: flex;
+      }
+      .desktop-hint {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">CIPHER // 20</div>
-      <div class="stats">
-        <div class="stat-box">LEVEL: <span id="stat-level">1/20</span></div>
-        <div class="stat-box">SCORE: <span id="stat-score">0</span></div>
-        <div class="stat-box">SECRETS: <span id="stat-secrets">0/5</span></div>
-      </div>
-    </header>
 
-    <div class="main-panel">
-      <div class="level-header">
-        <div class="level-title" id="level-title">Loading...</div>
-        <div class="level-badge" id="level-category">CATEGORY</div>
-      </div>
-      <div class="puzzle-prompt" id="puzzle-prompt"></div>
-      <div class="cipher-block" id="cipher-block"></div>
-      <div class="input-group">
-        <input type="text" id="answer-input" placeholder="Enter solution or secret code..." autocomplete="off">
-        <button id="submit-btn">DECRYPT</button>
-      </div>
-      <div class="feedback" id="feedback"></div>
-      <div class="hint-box" id="hint-box"></div>
-      <div class="controls-bar">
-        <button class="secondary" id="hint-btn">Request Hint (-50 pts)</button>
-        <div class="level-nav" id="level-nav"></div>
-      </div>
+<div class="wrapper">
+  <header>
+    <div class="title">PARADOX // OPPOSITE PROTOCOL</div>
+    <div class="hud">
+      <div>STAGE: <span id="hud-level">01 / 12</span></div>
+      <div>FAILURES: <span id="hud-deaths">0</span></div>
     </div>
+  </header>
 
-    <div class="bonus-panel">
-      <div class="bonus-header">
-        <h3>CLASSIFIED VAULT & SECRET CODES</h3>
-        <button class="secondary" id="reset-btn" style="color: var(--danger); border-color: rgba(248,81,73,0.4);">Reset Progress</button>
-      </div>
-      <p style="font-size: 0.9rem; color: var(--text-muted);">
-        Secret codes are hidden within puzzle texts, page source, and terminal logs. Enter any secret code directly into the main decryption box above to unlock bonus points and lore files.
-      </p>
-      <div class="bonus-grid" id="bonus-grid"></div>
-    </div>
+  <div class="canvas-container">
+    <canvas id="game" width="800" height="450"></canvas>
+  </div>
 
-    <div class="footer-note">
-      SYSTEM BUILD 20.4.9 // Inspect everything. Trust nothing.
+  <div class="controls-bar">
+    <div class="desktop-hint">MOVE: <strong>A / D</strong> or <strong>ARROWS</strong> &nbsp;|&nbsp; JUMP: <strong>W / SPACE</strong> &nbsp;|&nbsp; RETRY: <strong>R</strong></div>
+    <div class="btn-group">
+      <button id="btn-prev" title="Previous Level">&lt; PREV</button>
+      <button id="btn-reset" title="Reset Current Stage">RESET [R]</button>
+      <button id="btn-next" title="Skip Level">SKIP &gt;</button>
     </div>
   </div>
 
-  <!-- SECRET CODE #2: GHOSTPROTOCOL -->
-   <!-- SECRET CODE #2: GHOSTPROTOCOL -->
-  <script>
-    console.log("%c[SYSTEM TERMINAL] Unauthorized inspection detected. Log code: DEVCONSOLE99", "color: #58a6ff; font-weight: bold; font-size: 14px;");
+  <div class="mobile-controls">
+    <button class="mobile-btn" id="m-left">LEFT</button>
+    <button class="mobile-btn" id="m-right">RIGHT</button>
+    <button class="mobile-btn" id="m-jump">JUMP</button>
+  </div>
+</div>
 
-    const LEVELS = [
-      { id: 1, title: "The Shift", category: "CLASSICAL CIPHER", prompt: "Julius Caesar protected his military messages by shifting the alphabet. Shift each letter backward by 3.", cipher: "WKH ILUVW NHB LV REVLGLDQ", answer: ["OBSIDIAN", "THE FIRST KEY IS OBSIDIAN"], hint: "D becomes A, E becomes B. Focus on the final word." },
-      { id: 2, title: "A1Z26", category: "SUBSTITUTION", prompt: "Numbers represent positions in the standard English alphabet (A=1, Z=26). Decode the target word.", cipher: "16 - 1 - 18 - 1 - 4 - 15 - 24", answer: ["PARADOX"], hint: "16 is P. 1 is A." },
-      { id: 3, title: "The Next Link", category: "SEQUENCE LOGIC", prompt: "Identify the missing number in this dual-interleaved sequence.", cipher: "2, 100, 6, 95, 18, 90, 54, 85, [ ? ]", answer: ["162"], hint: "Look at every second number: 2, 6, 18, 54... Each is multiplied by 3." },
-      { id: 4, title: "Mirror Text", category: "ATBASH CIPHER", prompt: "In the Atbash cipher, the alphabet is reversed (A=Z, B=Y, C=X). Decrypt the passphrase.", cipher: "HVXIVG RH NVWRXRMV (Bonus Code: VILWVW)", answer: ["SECRET IS MEDICINE", "MEDICINE"], hint: "H=S, V=E, X=C. Also note the bonus code inside the cipher block!" },
-      { id: 5, title: "Machine Tongue", category: "BINARY / ASCII", prompt: "Convert these 8-bit binary bytes into ASCII characters.", cipher: "01010110 01001111 01010010 01010100 01000101 01011000", answer: ["VORTEX"], hint: "01000001 is 65 ('A'). 01010110 is 86 ('V')." },
-      { id: 6, title: "The Liar's Door", category: "DEDUCTIVE LOGIC", prompt: "Three guards stand before three doors: Red, Blue, and Green. Only ONE guard tells the truth.\n- Guard 1: 'The exit is behind the Red door.'\n- Guard 2: 'The exit is NOT behind the Blue door.'\n- Guard 3: 'Guard 1 is lying.'\nWhich color door hides the exit?", cipher: "RED // BLUE // GREEN", answer: ["BLUE"], hint: "Guard 1 and Guard 3 contradict each other, so one of them MUST be telling the truth. That means Guard 2 is lying." },
-      { id: 7, title: "Hexadecimal Ghost", category: "BASE-16", prompt: "Decode this hexadecimal string into plain English text.", cipher: "4C 41 42 59 52 49 4E 54 48", answer: ["LABYRINTH"], hint: "Hex 41 = Decimal 65 = ASCII 'A'." },
-      { id: 8, title: "Acrostic Shadow", category: "STEGANOGRAPHY", prompt: "The message isn't what the sentences say—it's how they begin.", cipher: "Shadows creep across the floor,\nAlways watching every door.\nNever speak a single word,\nCrows will carry what they heard.\nTime dissolves inside the dark,\nUnderstanding leaves its mark,\nMemories fade into the night.", answer: ["SANCTUM"], hint: "Read the first letter of each line vertically." },
-      { id: 9, title: "Boolean Gates", category: "DIGITAL LOGIC", prompt: "Evaluate the final output (1 or 0) given: A = 1, B = 0, C = 1.", cipher: "( (A AND B) OR (NOT B AND C) ) XOR (A AND C)", answer: ["0"], hint: "(1 AND 0)=0. (NOT 0 AND 1)=1. Left side is (0 OR 1)=1. Right side is (1 AND 1)=1. 1 XOR 1 = 0." },
-      { id: 10, title: "Rail Fence", category: "TRANSPOSITION", prompt: "This text was written in a zig-zag pattern across 2 rails and read off row by row. Reconstruct the word.", cipher: "P H N T M\n A O M", answer: ["PHANTOM"], hint: "Alternate taking one letter from the top row and one from the bottom row: P-A-H-O..." },
-      { id: 11, title: "Prime Clock", category: "MODULAR ARITHMETIC", prompt: "If it is currently 9:00 on a standard 12-hour clock, what hour will it be in 1,000 hours?", cipher: "(9 + 1000) mod 12 = ?", answer: ["1", "1:00"], hint: "Divide 1000 by 12 and find the remainder. Add that remainder to 9." },
-      { id: 12, title: "Vigenère Lock", category: "POLYALPHABETIC CIPHER", prompt: "Decrypt the ciphertext using the repeating keyword: KEY", cipher: "CIPHERTEXT: RIJVS\nKEYWORD: KEYKE", answer: ["HELLO"], hint: "Subtract the keyword letter's position (K=10, E=4, Y=24) from the ciphertext letter (R=17 -> 17-10=7 -> H)." },
-      { id: 13, title: "Chemical Spelling", category: "PERIODIC TABLE", prompt: "Convert these atomic numbers into their element symbols to spell a word.", cipher: "74 - 53 - 90 - 68", answer: ["WITHER"], hint: "74 is Tungsten (W), 53 is Iodine (I)..." },
-      { id: 14, title: "Keyboard Shift", category: "QWERTY CIPHER", prompt: "Every letter was typed one key to the RIGHT of the intended letter on a standard US QWERTY keyboard.", cipher: "E U T R S F", answer: ["WIZARD"], hint: "Look one key to the left of E (W), U (I), T (Z)..." },
-      { id: 15, title: "The Safe Combination", category: "NUMBER DEDUCTION", prompt: "Find the 3-digit PIN using these clues:\n1. [6, 8, 2] - One digit is right and in its place.\n2. [6, 1, 4] - One digit is right, but in the wrong place.\n3. [2, 0, 6] - Two digits are right, both in wrong places.\n4. [7, 3, 8] - Nothing is correct.\n5. [7, 8, 0] - One digit is right, in the wrong place.", cipher: "[ ? - ? - ? ]", answer: ["042"], hint: "Clue 4 eliminates 7, 3, 8. Clue 5 tells you 0 is in the code, and from Clue 3 it must be in the first position." },
-      { id: 16, title: "Base64 Payload", category: "ENCODING", prompt: "Decode this standard Base64 string.", cipher: "Q0hST05PUw==", answer: ["CHRONOS"], hint: "In Base64, 'Q0hS' decodes to 'CHR'." },
-      { id: 17, title: "Roman Math", category: "NUMERAL SYSTEMS", prompt: "Solve the equation and write the answer as a standard integer.", cipher: "(MCMXCIX - MDCCLXXVI) + XLII", answer: ["265"], hint: "MCMXCIX = 1999. MDCCLXXVI = 1776. XLII = 42." },
-      { id: 18, title: "Polybius Grid", category: "COORDINATE CIPHER", prompt: "Using a standard 5x5 Polybius square (I/J share cell 24), decode the row-column pairs.", cipher: "15 13 23 34 15 43", answer: ["ECHOES"], hint: "Row 1, Col 5 = E. Row 1, Col 3 = C." },
-      { id: 19, title: "The Ouroboros", category: "META-PUZZLE", prompt: "Take the FIRST letter of your answer to Level 1, the SECOND letter of Level 2, the THIRD letter of Level 5, and the FOURTH letter of Level 7.", cipher: "L1[1] + L2[2] + L5[3] + L7[4]", answer: ["OARY"], hint: "L1=OBSIDIAN (O), L2=PARADOX (A), L5=VORTEX (R), L7=LABYRINTH (Y)." },
-      { id: 20, title: "The Architect's Singularity", category: "FINAL BOSS", prompt: "Combine all layers:\n1. Decode Base64: U0hBRE9X\n2. Reverse the resulting word.\n3. Apply a Caesar shift of +1 to each letter.\n4. Append the number of levels in this game.", cipher: "FINAL OVERRIDE SEQUENCE", answer: ["XPEBIT20"], hint: "U0hBRE9X = SHADOW. Reversed = WODAHS. Shifted +1 = XPEBIT. Append 20." }
-    ];
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
 
-    const SECRETS = [
-      { code: "OVERRIDE77", name: "CSS Inspector", desc: "Found hidden inside the stylesheet rules.", points: 250 },
-      { code: "GHOSTPROTOCOL", name: "Source Diver", desc: "Discovered in the HTML source comments.", points: 250 },
-      { code: "DEVCONSOLE99", name: "Console Hacker", desc: "Intercepted from the browser developer console.", points: 250 },
-      { code: "VILWVW", name: "Atbash Bonus", desc: "Decoded from Level 4's hidden cipher text.", points: 250 },
-      { code: "ARCHITECT", name: "Master Key", desc: "Awarded for beating Level 20 (or guessing the creator).", points: 500 }
-    ];
+const hudLevel = document.getElementById('hud-level');
+const hudDeaths = document.getElementById('hud-deaths');
 
-    // Game State
-    let state = {
-      currentLevel: 1,
-      maxUnlocked: 1,
-      score: 0,
-      completedLevels: [],
-      unlockedSecrets: [],
-      usedHints: []
-    };
+const W = 800;
+const H = 450;
 
-    // Load saved state
-    function loadState() {
-      const saved = localStorage.getItem("cipher20_save");
-      if (saved) {
-        try {
-          state = { ...state, ...JSON.parse(saved) };
-        } catch (e) {
-          console.error("Save file corrupted.");
-        }
-      }
-    }
+let currentLevel = 0;
+let deaths = 0;
+let levelTimer = 0;
+let shakeTime = 0;
+let particles = [];
+let gameWon = false;
 
-    function saveState() {
-      localStorage.setItem("cipher20_save", JSON.stringify(state));
-    }
+const keys = { left: false, right: false, up: false, upPressed: false };
 
-    // DOM Elements
-    const elLevelTitle = document.getElementById("level-title");
-    const elLevelCategory = document.getElementById("level-category");
-    const elPuzzlePrompt = document.getElementById("puzzle-prompt");
-    const elCipherBlock = document.getElementById("cipher-block");
-    const elInput = document.getElementById("answer-input");
-    const elSubmitBtn = document.getElementById("submit-btn");
-    const elFeedback = document.getElementById("feedback");
-    const elHintBtn = document.getElementById("hint-btn");
-    const elHintBox = document.getElementById("hint-box");
-    const elLevelNav = document.getElementById("level-nav");
-    const elBonusGrid = document.getElementById("bonus-grid");
-    const elStatLevel = document.getElementById("stat-level");
-    const elStatScore = document.getElementById("stat-score");
-    const elStatSecrets = document.getElementById("stat-secrets");
-    const elResetBtn = document.getElementById("reset-btn");
+const player = {
+  x: 60, y: 300, w: 22, h: 22,
+  vx: 0, vy: 0,
+  speed: 4.2,
+  jumpForce: -10.5,
+  gravity: 0.52,
+  grounded: false,
+  color: '#38bdf8'
+};
 
-    function render() {
-      const lvl = LEVELS.find(l => l.id === state.currentLevel);
-      elLevelTitle.textContent = `Level ${lvl.id}: ${lvl.title}`;
-      elLevelCategory.textContent = lvl.category;
-      elPuzzlePrompt.textContent = lvl.prompt;
-      elCipherBlock.textContent = lvl.cipher;
-      elStatLevel.textContent = `${state.currentLevel}/${LEVELS.length}`;
-      elStatScore.textContent = state.score;
-      elStatSecrets.textContent = `${state.unlockedSecrets.length}/${SECRETS.length}`;
+/* 
+  BLOCK TYPES:
+  solid: Normal solid platform
+  fake: Looks solid, player falls right through
+  ghost: Invisible until player gets close or jumps
+  spike: Deadly hazard
+  safeSpike: Looks like a spike, completely harmless
+  goal: Standard exit door
+  fakeGoal: Looks like the exit, kills you
+  hiddenGoal: Invisible exit until revealed or touched
+  button: Triggers custom level logic
+  moving: Moves between x1,y1 and x2,y2
+*/
 
-      // Hint visibility
-      if (state.usedHints.includes(lvl.id)) {
-        elHintBox.textContent = `HINT: ${lvl.hint}`;
-        elHintBox.style.display = "block";
-        elHintBtn.disabled = true;
-        elHintBtn.textContent = "Hint Unlocked";
+const LEVELS = [
+  // LEVEL 1: Classic Opposite Day
+  {
+    title: "01. TRUST THE SIGN",
+    hint: "Walk right to reach the green exit.",
+    subhint: "(Hint: Lying is our core mechanic.)",
+    spawn: { x: 680, y: 340 },
+    invertedX: false,
+    invertedGravity: false,
+    blocks: [
+      { x: 0, y: 390, w: 800, h: 60, type: 'solid' },
+      { x: 0, y: 0, w: 20, h: 450, type: 'solid' },
+      { x: 780, y: 0, w: 20, h: 450, type: 'solid' },
+      { x: 720, y: 340, w: 32, h: 50, type: 'fakeGoal' },
+      { x: 40, y: 340, w: 32, h: 50, type: 'goal' }
+    ]
+  },
+
+  // LEVEL 2: Reverse Psychology Controls
+  {
+    title: "02. DYSLEXIC NEURONS",
+    hint: "Left is Left. Right is Right. Proceed normally.",
+    subhint: "",
+    spawn: { x: 60, y: 340 },
+    invertedX: true,
+    invertedGravity: false,
+    blocks: [
+      { x: 0, y: 390, w: 260, h: 60, type: 'solid' },
+      { x: 340, y: 340, w: 140, h: 20, type: 'solid' },
+      { x: 560, y: 290, w: 240, h: 160, type: 'solid' },
+      { x: 260, y: 430, w: 300, h: 20, type: 'spike' },
+      { x: 720, y: 240, w: 32, h: 50, type: 'goal' }
+    ]
+  },
+
+  // LEVEL 3: Deadly Safety
+  {
+    title: "03. OSHA VIOLATION",
+    hint: "Avoid the red spikes. Step only on safe green ground.",
+    subhint: "",
+    spawn: { x: 60, y: 340 },
+    invertedX: false,
+    invertedGravity: false,
+    blocks: [
+      { x: 0, y: 390, w: 800, h: 60, type: 'solid' },
+      // Fake safe platforms that kill you
+      { x: 220, y: 330, w: 90, h: 16, type: 'spike', color: '#10b981' },
+      { x: 450, y: 280, w: 90, h: 16, type: 'spike', color: '#10b981' },
+      // Real safe spikes on the floor
+      { x: 180, y: 374, w: 460, h: 16, type: 'safeSpike' },
+      { x: 720, y: 340, w: 32, h: 50, type: 'goal' }
+    ]
+  },
+
+  // LEVEL 4: Leap of Faith
+  {
+    title: "04. OBJECT PERMANENCE",
+    hint: "What you can't see can't support you.",
+    subhint: "What you CAN see won't either.",
+    spawn: { x: 60, y: 340 },
+    invertedX: false,
+    invertedGravity: false,
+    blocks: [
+      { x: 0, y: 390, w: 160, h: 60, type: 'solid' },
+      // Visible fake bridges
+      { x: 220, y: 360, w: 110, h: 18, type: 'fake' },
+      { x: 400, y: 320, w: 110, h: 18, type: 'fake' },
+      // Invisible real bridges slightly offset
+      { x: 220, y: 290, w: 110, h: 18, type: 'ghost' },
+      { x: 400, y: 250, w: 110, h: 18, type: 'ghost' },
+      { x: 590, y: 230, w: 210, h: 220, type: 'solid' },
+      { x: 720, y: 180, w: 32, h: 50, type: 'goal' }
+    ]
+  },
+
+  // LEVEL 5: Patience is a Virtue
+  {
+    title: "05. HURRY UP!",
+    hint: "THE CEILING IS FALLING! RUN TO THE EXIT NOW!",
+    subhint: "",
+    spawn: { x: 60, y: 340 },
+    invertedX: false,
+    invertedGravity: false,
+    customUpdate: (lvl, dt) => {
+      const wall = lvl.blocks.find(b => b.id === 'wall');
+      const door = lvl.blocks.find(b => b.id === 'exit');
+      if (levelTimer < 240) {
+        wall.y = 140; // Blocks path if you rush
+        door.type = 'fakeGoal';
       } else {
-        elHintBox.style.display = "none";
-        elHintBtn.disabled = false;
-        elHintBtn.textContent = "Request Hint (-50 pts)";
+        wall.y = -200; // Opens if you wait 4 seconds
+        door.type = 'goal';
+        lvl.hint = "Patience rewarded. You may pass.";
       }
+    },
+    blocks: [
+      { x: 0, y: 390, w: 800, h: 60, type: 'solid' },
+      { x: 0, y: 0, w: 800, h: 140, type: 'solid' },
+      { id: 'wall', x: 520, y: 140, w: 30, h: 250, type: 'solid' },
+      // Bait spikes near middle that vanish if you don't move
+      { x: 260, y: 374, w: 180, h: 16, type: 'safeSpike' },
+      { id: 'exit', x: 710, y: 340, w: 32, h: 50, type: 'fakeGoal' }
+    ]
+  },
 
-      // Render Level Navigation
-      elLevelNav.innerHTML = "";
-      LEVELS.forEach(item => {
-const dot = document.createElement("div");
-dot.className = "nav-dot";
-dot.textContent = item.id;
-if (item.id === state.currentLevel) dot.classList.add("active");
-if (state.completedLevels.includes(item.id)) dot.classList.add("completed");
-if (item.id > state.maxUnlocked) {
-dot.classList.add("locked");
-} else {
-dot.onclick = () => {
-state.currentLevel = item.id;
-elFeedback.textContent = "";
-elInput.value = "";
-render();
+  // LEVEL 6: Gravity Lie
+  {
+    title: "06. NEWTON'S HANGOVER",
+    hint: "Jump to go up.",
+    subhint: "",
+    spawn: { x: 60, y: 80 },
+    invertedX: false,
+    invertedGravity: true,
+    blocks: [
+      { x: 0, y: 0, w: 800, h: 40, type: 'solid' },
+      { x: 0, y: 410, w: 800, h: 40, type: 'spike' },
+      { x: 240, y: 40, w: 30, h: 150, type: 'solid' },
+      { x: 480, y: 40, w: 30, h: 190, type: 'solid' },
+      { x: 710, y: 40, w: 32, h: 50, type: 'goal' }
+    ]
+  },
+
+  // LEVEL 7: Do Not Press The Button
+  {
+    title: "07. REVERSE ENGINEERING",
+    hint: "Press the red button to unlock the exit.",
+    subhint: "",
+    spawn: { x: 60, y: 340 },
+    invertedX: false,
+    invertedGravity: false,
+    buttonPressed: false,
+    customUpdate: (lvl) => {
+      const btn = lvl.blocks.find(b => b.id === 'btn');
+      const cage = lvl.blocks.find(b => b.id === 'cage');
+      if (lvl.buttonPressed) {
+        btn.color = '#64748b';
+        btn.h = 6;
+        btn.y = 384;
+        cage.y = 310; // Pressing the button TRAPS the exit!
+        lvl.hint = "I told you to press it. That was a mistake.";
+      }
+    },
+    blocks: [
+{ x: 0, y: 390, w: 800, h: 60, type: 'solid' },
+{ x: 220, y: 300, w: 120, h: 20, type: 'solid' },
+{ id: 'btn', x: 265, y: 376, w: 30, h: 14, type: 'button', color: '#f43f5e' },
+// Cage starts OPEN above the door
+{ id: 'cage', x: 670, y: 180, w: 20, h: 80, type: 'solid' },
+{ x: 670, y: 290, w: 110, h: 20, type: 'solid' },
+{ x: 720, y: 340, w: 32, h: 50, type: 'goal' }
+]
+},
+// LEVEL 8: The Claustrophobic Corridor
+{
+title: "08. BOUNDARY ISSUES",
+hint: "Stay inside the level boundaries at all times.",
+subhint: "",
+spawn: { x: 80, y: 340 },
+invertedX: false,
+invertedGravity: false,
+blocks: [
+{ x: 0, y: 390, w: 800, h: 60, type: 'solid' },
+{ x: 0, y: 0, w: 800, h: 260, type: 'solid' },
+// Left wall is actually fake! Walk left off-screen to wrap/find secret
+{ x: 0, y: 260, w: 25, h: 130, type: 'fake' },
+{ x: 350, y: 374, w: 300, h: 16, type: 'spike' },
+{ x: 720, y: 340, w: 32, h: 50, type: 'fakeGoal' },
+// Secret real goal hidden in left alcove
+{ x: -15, y: 340, w: 30, h: 50, type: 'goal' }
+]
+},
+// LEVEL 9: Double Inversion
+{
+title: "09. MIRROR DIMENSION",
+hint: "Everything is backwards. Even your jump.",
+subhint: "(Actually, jump is normal. Controls are inverted.)",
+spawn: { x: 700, y: 340 },
+invertedX: true,
+invertedGravity: false,
+blocks: [
+{ x: 580, y: 390, w: 220, h: 60, type: 'solid' },
+{ x: 400, y: 340, w: 100, h: 18, type: 'solid' },
+{ x: 220, y: 290, w: 100, h: 18, type: 'solid' },
+{ x: 0, y: 250, w: 150, h: 200, type: 'solid' },
+{ x: 150, y: 430, w: 430, h: 20, type: 'spike' },
+{ x: 40, y: 200, w: 32, h: 50, type: 'goal' }
+]
+},
+// LEVEL 10: The Moving Goalpost
+{
+title: "10. CORPORATE PROMOTION",
+hint: "The exit is right there. Just reach out and grab it.",
+subhint: "",
+spawn: { x: 60, y: 340 },
+invertedX: false,
+invertedGravity: false,
+customUpdate: (lvl) => {
+const door = lvl.blocks.find(b => b.id === 'runaway');
+const dist = Math.hypot(player.x - door.x, player.y - door.y);
+// Door runs away when you approach from the left, unless you jump over it
+if (dist < 130 && player.x < door.x && door.x < 730) {
+door.x += 5.5;
+}
+if (door.x >= 725) {
+lvl.hint = "Cornered. Now take it.";
+}
+},
+blocks: [
+{ x: 0, y: 390, w: 800, h: 60, type: 'solid' },
+{ x: 780, y: 0, w: 20, h: 450, type: 'solid' },
+{ id: 'runaway', x: 350, y: 340, w: 32, h: 50, type: 'goal' }
+]
+},
+// LEVEL 11: Die to Win
+{
+title: "11. EGO DEATH",
+hint: "Survive at all costs. Never touch the spikes.",
+subhint: "",
+spawn: { x: 60, y: 340 },
+invertedX: false,
+invertedGravity: false,
+dieToWin: true,
+blocks: [
+{ x: 0, y: 390, w: 800, h: 60, type: 'solid' },
+{ x: 370, y: 374, w: 60, h: 16, type: 'spike' },
+{ x: 720, y: 340, w: 32, h: 50, type: 'fakeGoal' }
+]
+},
+// LEVEL 12: Final Paradox
+{
+title: "12. THE FINAL PARADOX",
+hint: "Inverted controls. Fake floor. Invisible bridge. Trust nothing.",
+subhint: "",
+spawn: { x: 60, y: 340 },
+invertedX: true,
+invertedGravity: false,
+blocks: [
+{ x: 0, y: 390, w: 180, h: 60, type: 'solid' },
+{ x: 240, y: 350, w: 120, h: 18, type: 'fake' },
+{ x: 240, y: 300, w: 120, h: 18, type: 'ghost' },
+{ x: 430, y: 260, w: 100, h: 18, type: 'solid' },
+{ x: 580, y: 220, w: 220, h: 230, type: 'solid' },
+{ x: 180, y: 430, w: 400, h: 20, type: 'spike' },
+{ x: 720, y: 170, w: 32, h: 50, type: 'fakeGoal' },
+{ x: 610, y: 170, w: 32, h: 50, type: 'goal' }
+]
+}
+];
+function cloneLevel(index) {
+const raw = LEVELS[index];
+return {
+...raw,
+buttonPressed: false,
+blocks: raw.blocks.map(b => ({ ...b }))
 };
 }
-elLevelNav.appendChild(dot);
-});
-// Render Bonus Vault
-elBonusGrid.innerHTML = "";
-SECRETS.forEach(sec => {
-const unlocked = state.unlockedSecrets.includes(sec.code);
-const card = document.createElement("div");
-card.className = bonus-card ${unlocked ? "unlocked" : ""};
-card.innerHTML = <h4>${unlocked ?★ ${sec.name}` : "🔒 ENCRYPTED FILE"}
-${unlocked ? sec.desc : "Find & enter secret code to unlock."}
-<div style="font-family: var(--font-mono); color: ${unlocked ? "var(--warning)" : "var(--text-muted)"}; margin-top: 6px;">
-${unlocked ? +${sec.points} PTS : "??? PTS"}
-
-`;
-elBonusGrid.appendChild(card);
-});
-}
-function showFeedback(msg, type) {
-elFeedback.textContent = msg;
-elFeedback.className = feedback ${type};
-}
-function handleSubmission() {
-const raw = elInput.value.trim().toUpperCase();
-if (!raw) return;
-// 1. Check if input is a Secret Code
-const secretMatch = SECRETS.find(s => s.code === raw);
-if (secretMatch) {
-if (!state.unlockedSecrets.includes(secretMatch.code)) {
-state.unlockedSecrets.push(secretMatch.code);
-state.score += secretMatch.points;
-saveState();
-render();
-showFeedback([SECRET UNLOCKED] ${secretMatch.name}: +${secretMatch.points} bonus points!, "bonus");
-} else {
-showFeedback([NOTICE] Secret code "${raw}" has already been redeemed., "bonus");
-}
-elInput.value = "";
+let activeLevel = cloneLevel(currentLevel);
+function loadLevel(index) {
+if (index >= LEVELS.length) {
+gameWon = true;
 return;
 }
-// 2. Check Level Answer
-const lvl = LEVELS.find(l => l.id === state.currentLevel);
-if (lvl.answer.includes(raw)) {
-if (!state.completedLevels.includes(lvl.id)) {
-state.completedLevels.push(lvl.id);
-state.score += 100;
+gameWon = false;
+currentLevel = index;
+activeLevel = cloneLevel(currentLevel);
+player.x = activeLevel.spawn.x;
+player.y = activeLevel.spawn.y;
+player.vx = 0;
+player.vy = 0;
+player.grounded = false;
+levelTimer = 0;
+updateHUD();
 }
-if (lvl.id === 20 && !state.unlockedSecrets.includes("ARCHITECT")) {
-state.unlockedSecrets.push("ARCHITECT");
-state.score += 500;
+function updateHUD() {
+const num = String(currentLevel + 1).padStart(2, '0');
+const total = String(LEVELS.length).padStart(2, '0');
+hudLevel.textContent = ${num} / ${total};
+hudDeaths.textContent = deaths;
 }
-if (state.currentLevel < LEVELS.length) {
-state.currentLevel++;
-if (state.currentLevel > state.maxUnlocked) {
-state.maxUnlocked = state.currentLevel;
-}
-showFeedback(ACCESS GRANTED. Advancing to Level ${state.currentLevel}..., "success");
-} else {
-showFeedback(ALL 20 LEVELS DECRYPTED! Final Score: ${state.score}. Check the Vault for remaining secrets!, "success");
-}
-elInput.value = "";
-saveState();
-render();
-} else {
-showFeedback("ACCESS DENIED. Incorrect decryption key.", "error");
-}
-}
-elSubmitBtn.addEventListener("click", handleSubmission);
-elInput.addEventListener("keypress", (e) => {
-if (e.key === "Enter") handleSubmission();
+function spawnParticles(x, y, color, count = 18) {
+for (let i = 0; i < count; i++) {
+particles.push({
+x, y,
+vx: (Math.random() - 0.5) * 9,
+vy: (Math.random() - 0.5) * 9,
+life: 25 + Math.random() * 15,
+color
 });
-elHintBtn.addEventListener("click", () => {
-const lvl = LEVELS.find(l => l.id === state.currentLevel);
-if (!state.usedHints.includes(lvl.id)) {
-state.usedHints.push(lvl.id);
-state.score = Math.max(0, state.score - 50);
-saveState();
-render();
+}
+}
+function killPlayer() {
+if (activeLevel.dieToWin) {
+spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#10b981', 30);
+loadLevel(currentLevel + 1);
+return;
+}
+deaths++;
+shakeTime = 12;
+spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#f43f5e', 24);
+loadLevel(currentLevel);
+}
+function rectIntersect(a, b) {
+return a.x < b.x + b.w &&
+a.x + a.w > b.x &&
+a.y < b.y + b.h &&
+a.y + a.h > b.y;
+}
+function update() {
+if (gameWon) return;
+levelTimer++;
+if (shakeTime > 0) shakeTime--;
+if (activeLevel.customUpdate) {
+activeLevel.customUpdate(activeLevel, levelTimer);
+}
+// Horizontal movement
+let moveDir = 0;
+if (keys.left) moveDir -= 1;
+if (keys.right) moveDir += 1;
+if (activeLevel.invertedX) moveDir *= -1;
+player.vx = moveDir * player.speed;
+// Jump
+const gravDir = activeLevel.invertedGravity ? -1 : 1;
+if (keys.up && player.grounded) {
+player.vy = player.jumpForce * gravDir;
+player.grounded = false;
+spawnParticles(player.x + player.w / 2, player.y + (gravDir > 0 ? player.h : 0), '#38bdf8', 6);
+}
+// Apply gravity
+player.vy += player.gravity * gravDir;
+if (Math.abs(player.vy) > 13) player.vy = 13 * Math.sign(player.vy);
+// Move X & resolve solid collisions
+player.x += player.vx;
+for (const b of activeLevel.blocks) {
+if (b.type === 'solid') {
+if (rectIntersect(player, b)) {
+if (player.vx > 0) player.x = b.x - player.w;
+if (player.vx < 0) player.x = b.x + b.w;
+}
+}
+}
+// Move Y & resolve solid collisions
+player.y += player.vy;
+player.grounded = false;
+for (const b of activeLevel.blocks) {
+if (b.type === 'solid' || b.type === 'ghost') {
+if (rectIntersect(player, b)) {
+if (b.type === 'ghost') b.revealed = true;
+if (player.vy > 0) {
+player.y = b.y - player.h;
+player.vy = 0;
+if (gravDir > 0) player.grounded = true;
+} else if (player.vy < 0) {
+player.y = b.y + b.h;
+player.vy = 0;
+if (gravDir < 0) player.grounded = true;
+}
+}
+}
+}
+// Check triggers, hazards, and goals
+for (const b of activeLevel.blocks) {
+if (b.type === 'fake' && rectIntersect(player, b)) {
+b.triggered = true;
+}
+if (b.type === 'ghost') {
+const dist = Math.hypot((player.x + 11) - (b.x + b.w / 2), (player.y + 11) - (b.y + b.h / 2));
+if (dist < 75) b.revealed = true;
+}
+if (b.type === 'button' && rectIntersect(player, b)) {
+activeLevel.buttonPressed = true;
+}
+if ((b.type === 'spike' || b.type === 'fakeGoal') && rectIntersect(player, b)) {
+killPlayer();
+return;
+}
+if (b.type === 'goal' && rectIntersect(player, b)) {
+spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#10b981', 30);
+loadLevel(currentLevel + 1);
+return;
+}
+}
+// Out of bounds death (except Level 8 left secret)
+if (player.y > H + 40 || player.y < -60 || player.x > W + 40 || player.x < -50) {
+killPlayer();
+}
+// Update particles
+for (let i = particles.length - 1; i >= 0; i--) {
+const p = particles[i];
+p.x += p.vx;
+p.y += p.vy;
+p.life--;
+if (p.life <= 0) particles.splice(i, 1);
+}
+}
+function drawSpikes(b, color) {
+ctx.fillStyle = color;
+const spikeW = 12;
+const count = Math.floor(b.w / spikeW);
+for (let i = 0; i < count; i++) {
+const sx = b.x + i * spikeW;
+ctx.beginPath();
+ctx.moveTo(sx, b.y + b.h);
+ctx.lineTo(sx + spikeW / 2, b.y);
+ctx.lineTo(sx + spikeW, b.y + b.h);
+ctx.closePath();
+ctx.fill();
+}
+}
+function drawDoor(b, color) {
+ctx.fillStyle = color;
+ctx.fillRect(b.x, b.y, b.w, b.h);
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 2;
+ctx.strokeRect(b.x + 3, b.y + 3, b.w - 6, b.h - 6);
+ctx.fillStyle = '#07090d';
+ctx.beginPath();
+ctx.arc(b.x + b.w - 8, b.y + b.h / 2, 2.5, 0, Math.PI * 2);
+ctx.fill();
+}
+function draw() {
+ctx.save();
+if (shakeTime > 0) {
+ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+}
+// Background
+ctx.fillStyle = '#07090d';
+ctx.fillRect(0, 0, W, H);
+// Subtle grid
+ctx.strokeStyle = '#0f141f';
+ctx.lineWidth = 1;
+for (let x = 0; x < W; x += 40) {
+ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+}
+for (let y = 0; y < H; y += 40) {
+ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+}
+if (gameWon) {
+ctx.fillStyle = '#10b981';
+ctx.font = 'bold 34px Courier New';
+ctx.textAlign = 'center';
+ctx.fillText('PARADOX RESOLVED', W / 2, H / 2 - 30);
+ctx.fillStyle = '#e2e8f0';
+ctx.font = '18px Courier New';
+ctx.fillText(Total Failures: ${deaths}, W / 2, H / 2 + 10);
+ctx.fillStyle = '#64748b';
+ctx.font = '14px Courier New';
+ctx.fillText('Press R to replay the protocol', W / 2, H / 2 + 50);
+ctx.restore();
+return;
+}
+// Level Narrative Hints
+ctx.textAlign = 'center';
+ctx.fillStyle = '#38bdf8';
+ctx.font = 'bold 16px Courier New';
+ctx.fillText(activeLevel.title, W / 2, 36);
+ctx.fillStyle = '#94a3b8';
+ctx.font = '15px sans-serif';
+ctx.fillText(activeLevel.hint, W / 2, 64);
+if (activeLevel.subhint) {
+ctx.fillStyle = '#475569';
+ctx.font = 'italic 13px sans-serif';
+ctx.fillText(activeLevel.subhint, W / 2, 86);
+}
+// Render Blocks
+for (const b of activeLevel.blocks) {
+if (b.type === 'solid') {
+ctx.fillStyle = b.color || '#1e293b';
+ctx.fillRect(b.x, b.y, b.w, b.h);
+ctx.strokeStyle = '#334155';
+ctx.lineWidth = 1;
+ctx.strokeRect(b.x, b.y, b.w, b.h);
+} else if (b.type === 'fake') {
+ctx.fillStyle = b.triggered ? 'rgba(30, 41, 59, 0.25)' : '#1e293b';
+ctx.fillRect(b.x, b.y, b.w, b.h);
+ctx.strokeStyle = b.triggered ? 'rgba(51, 65, 85, 0.3)' : '#334155';
+ctx.strokeRect(b.x, b.y, b.w, b.h);
+} else if (b.type === 'ghost') {
+if (b.revealed) {
+ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+ctx.fillRect(b.x, b.y, b.w, b.h);
+ctx.strokeStyle = '#38bdf8';
+ctx.strokeRect(b.x, b.y, b.w, b.h);
+}
+} else if (b.type === 'spike') {
+if (b.color) {
+ctx.fillStyle = b.color;
+ctx.fillRect(b.x, b.y, b.w, b.h);
+} else {
+drawSpikes(b, '#f43f5e');
+}
+} else if (b.type === 'safeSpike') {
+drawSpikes(b, '#f43f5e');
+} else if (b.type === 'goal' || b.type === 'fakeGoal') {
+drawDoor(b, '#10b981');
+} else if (b.type === 'button') {
+ctx.fillStyle = b.color || '#f43f5e';
+ctx.fillRect(b.x, b.y, b.w, b.h);
+}
+}
+// Render Player
+ctx.fillStyle = player.color;
+ctx.fillRect(player.x, player.y, player.w, player.h);
+// Eyes to indicate facing/state
+ctx.fillStyle = '#07090d';
+const eyeOffset = player.vx < 0 ? 4 : (player.vx > 0 ? 12 : 8);
+ctx.fillRect(player.x + eyeOffset, player.y + 6, 3, 5);
+ctx.fillRect(player.x + eyeOffset + 5, player.y + 6, 3, 5);
+// Render Particles
+for (const p of particles) {
+ctx.fillStyle = p.color;
+ctx.fillRect(p.x, p.y, 4, 4);
+}
+ctx.restore();
+}
+function loop() {
+update();
+draw();
+requestAnimationFrame(loop);
+}
+// Keyboard Listeners
+window.addEventListener('keydown', (e) => {
+if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+keys.up = true;
+e.preventDefault();
+}
+if (e.code === 'KeyR') {
+if (gameWon) {
+deaths = 0;
+loadLevel(0);
+} else {
+loadLevel(currentLevel);
+}
 }
 });
-elResetBtn.addEventListener("click", () => {
-if (confirm("Erase all progress, scores, and unlocked secrets?")) {
-localStorage.removeItem("cipher20_save");
-state = {
-currentLevel: 1,
-maxUnlocked: 1,
-score: 0,
-completedLevels: [],
-unlockedSecrets: [],
-usedHints: []
+window.addEventListener('keyup', (e) => {
+if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') keys.up = false;
+});
+// UI Buttons
+document.getElementById('btn-reset').addEventListener('click', () => {
+if (gameWon) { deaths = 0; loadLevel(0); }
+else loadLevel(currentLevel);
+});
+document.getElementById('btn-prev').addEventListener('click', () => {
+if (currentLevel > 0) loadLevel(currentLevel - 1);
+});
+document.getElementById('btn-next').addEventListener('click', () => {
+if (currentLevel < LEVELS.length - 1) loadLevel(currentLevel + 1);
+});
+// Touch Controls
+const bindTouch = (id, key) => {
+const el = document.getElementById(id);
+el.addEventListener('touchstart', (e) => { e.preventDefault(); keys[key] = true; });
+el.addEventListener('touchend', (e) => { e.preventDefault(); keys[key] = false; });
 };
-elFeedback.textContent = "";
-elInput.value = "";
-render();
-}
-});
-// Initialize
-loadState();
-render();
-    <script>
-</body>
-</html>
+bindTouch('m-left', 'left');
+bindTouch('m-right', 'right');
+bindTouch('m-jump', 'up');
+// Init
+loadLevel(0);
+loop();
+  <script>
+<body>
+    <html>
