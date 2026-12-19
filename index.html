@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-   ---
-                 <meta charset="UTF-8">
+<head> 
+   <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CIPHER // 20 - Cryptographic Puzzle Terminal</title>
     <style>
@@ -581,17 +580,17 @@ const elStatSecrets = document.getElementById("stat-secrets");
 const elResetBtn = document.getElementById("reset-btn");
 function render() {
 const lvl = LEVELS.find(l => l.id === state.currentLevel);
-elLevelTitle.textContent = Level ${lvl.id}: ${lvl.title};
-elLevelCategory.textContent = lvl.category;
-elPuzzlePrompt.innerHTML = lvl.prompt.replace(/\n/g, "
-");
+elLevelTitle.textContent = `Level ${lvl.id}: ${lvl.title}`;
+elStatLevel.textContent = `${state.currentLevel}/${LEVELS.length}`;
+elStatSecrets.textContent = `${state.unlockedSecrets.length}/${SECRETS.length}`;
+
 elCipherBlock.textContent = lvl.cipher;
 elStatLevel.textContent = ${state.currentLevel}/${LEVELS.length};
 elStatScore.textContent = state.score;
 elStatSecrets.textContent = ${state.unlockedSecrets.length}/${SECRETS.length};
 // Hint visibility
 if (state.usedHints.includes(lvl.id)) {
-elHintBox.textContent = HINT: ${lvl.hint};
+elHintBox.textContent = `HINT: ${lvl.hint}`;
 elHintBox.style.display = "block";
 elHintBtn.disabled = true;
 elHintBtn.textContent = "Hint Unlocked";
@@ -625,18 +624,18 @@ elBonusGrid.innerHTML = "";
 SECRETS.forEach(sec => {
 const unlocked = state.unlockedSecrets.includes(sec.code);
 const card = document.createElement("div");
-card.className = bonus-card ${unlocked ? "unlocked" : ""};
-card.innerHTML = <h4>${unlocked ?★ ${sec.name}` : "🔒 ENCRYPTED FILE"}
-${unlocked ? sec.desc : "Find & enter secret code to unlock."}
-${unlocked ? +${sec.points} PTS : "??? PTS"}
-
+card.className = `bonus-card ${unlocked ? "unlocked" : ""}`;
+card.innerHTML = `
+  <h4>${unlocked ? `★ ${sec.name}` : "🔒 ENCRYPTED FILE"}</h4>
+  <p style="color: var(--text-muted); margin-bottom: 6px;">${unlocked ? sec.desc : "Find & enter secret code to unlock."}</p>
+  <div style="font-family: var(--font-mono); color: ${unlocked ? "var(--warning)" : "var(--text-muted)"};">${unlocked ? `+${sec.points} PTS` : "??? PTS"}</div>
 `;
 elBonusGrid.appendChild(card);
 });
 }
 function showFeedback(msg, type) {
 elFeedback.textContent = msg;
-elFeedback.className = feedback ${type};
+elFeedback.className = `feedback ${type}`;
 }
 function handleSubmission() {
 const raw = elInput.value.trim().toUpperCase();
@@ -649,9 +648,9 @@ state.unlockedSecrets.push(secretMatch.code);
 state.score += secretMatch.points;
 saveState();
 render();
-showFeedback([SECRET UNLOCKED] ${secretMatch.name}: +${secretMatch.points} bonus points!, "bonus");
+showFeedback(`[SECRET UNLOCKED] ${secretMatch.name}: +${secretMatch.points} bonus points!`, "bonus");
 } else {
-showFeedback([NOTICE] Secret code "${raw}" has already been redeemed., "bonus");
+showFeedback(`[NOTICE] Secret code "${raw}" has already been redeemed.`, "bonus");
 }
 elInput.value = "";
 return;
@@ -672,9 +671,9 @@ state.currentLevel++;
 if (state.currentLevel > state.maxUnlocked) {
 state.maxUnlocked = state.currentLevel;
 }
-showFeedback(ACCESS GRANTED. Advancing to Level ${state.currentLevel}..., "success");
+showFeedback(`ACCESS GRANTED. Advancing to Level ${state.currentLevel}...`, "success");
 } else {
-showFeedback(ALL 20 LEVELS DECRYPTED! Final Score: ${state.score}. Check the Vault for remaining secrets!, "success");
+showFeedback(`ALL 20 LEVELS DECRYPTED! Final Score: ${state.score}. Check the Vault for remaining secrets!`, "success");
 }
 elInput.value = "";
 saveState();
@@ -715,3 +714,6 @@ render();
 // Initialize
 loadState();
 render();
+  </script>
+</body>
+</html>
