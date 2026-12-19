@@ -343,8 +343,8 @@
   </div>
 
   <!-- SECRET CODE #2: GHOSTPROTOCOL -->
+   <!-- SECRET CODE #2: GHOSTPROTOCOL -->
   <script>
-      <script>
     console.log("%c[SYSTEM TERMINAL] Unauthorized inspection detected. Log code: DEVCONSOLE99", "color: #58a6ff; font-weight: bold; font-size: 14px;");
 
     const LEVELS = [
@@ -446,8 +446,7 @@
       // Render Level Navigation
       elLevelNav.innerHTML = "";
       LEVELS.forEach(item => {
-        const dot = document.createElement("div");
-Use code with caution.
+const dot = document.createElement("div");
 dot.className = "nav-dot";
 dot.textContent = item.id;
 if (item.id === state.currentLevel) dot.classList.add("active");
@@ -472,7 +471,9 @@ const card = document.createElement("div");
 card.className = bonus-card ${unlocked ? "unlocked" : ""};
 card.innerHTML = <h4>${unlocked ?★ ${sec.name}` : "🔒 ENCRYPTED FILE"}
 ${unlocked ? sec.desc : "Find & enter secret code to unlock."}
-<div style="font-family: var(--font-mono); color: ${unlocked ? "var(--warning)" : "var(--text-muted)"};">${unlocked ? +${sec.points} PTS : "??? PTS"}
+<div style="font-family: var(--font-mono); color: ${unlocked ? "var(--warning)" : "var(--text-muted)"}; margin-top: 6px;">
+${unlocked ? +${sec.points} PTS : "??? PTS"}
+
 `;
 elBonusGrid.appendChild(card);
 });
