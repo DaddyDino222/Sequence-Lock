@@ -344,6 +344,7 @@
 
   <!-- SECRET CODE #2: GHOSTPROTOCOL -->
   <script>
+      <script>
     console.log("%c[SYSTEM TERMINAL] Unauthorized inspection detected. Log code: DEVCONSOLE99", "color: #58a6ff; font-weight: bold; font-size: 14px;");
 
     const LEVELS = [
@@ -351,93 +352,102 @@
       { id: 2, title: "A1Z26", category: "SUBSTITUTION", prompt: "Numbers represent positions in the standard English alphabet (A=1, Z=26). Decode the target word.", cipher: "16 - 1 - 18 - 1 - 4 - 15 - 24", answer: ["PARADOX"], hint: "16 is P. 1 is A." },
       { id: 3, title: "The Next Link", category: "SEQUENCE LOGIC", prompt: "Identify the missing number in this dual-interleaved sequence.", cipher: "2, 100, 6, 95, 18, 90, 54, 85, [ ? ]", answer: ["162"], hint: "Look at every second number: 2, 6, 18, 54... Each is multiplied by 3." },
       { id: 4, title: "Mirror Text", category: "ATBASH CIPHER", prompt: "In the Atbash cipher, the alphabet is reversed (A=Z, B=Y, C=X). Decrypt the passphrase.", cipher: "HVXIVG RH NVWRXRMV (Bonus Code: VILWVW)", answer: ["SECRET IS MEDICINE", "MEDICINE"], hint: "H=S, V=E, X=C. Also note the bonus code inside the cipher block!" },
-{ id: 5, title: "Machine Tongue", category: "BINARY / ASCII", prompt: "Convert these 8-bit binary bytes into ASCII characters.", cipher: "01010110 01001111 01010010 01010100 01000101 01011000", answer: ["VORTEX"], hint: "01000001 is 65 ('A'). 01010110 is 86 ('V')." },
-{ id: 6, title: "The Liar's Door", category: "DEDUCTIVE LOGIC", prompt: "Three guards stand before three doors: Red, Blue, and Green. Only ONE guard tells the truth.\n- Guard 1: 'The exit is behind the Red door.'\n- Guard 2: 'The exit is NOT behind the Blue door.'\n- Guard 3: 'Guard 1 is lying.'\nWhich color door hides the exit?", cipher: "RED // BLUE // GREEN", answer: ["BLUE"], hint: "Guard 1 and Guard 3 contradict each other, so one of them MUST be telling the truth. That means Guard 2 is lying." },
-{ id: 7, title: "Hexadecimal Ghost", category: "BASE-16", prompt: "Decode this hexadecimal string into plain English text.", cipher: "4C 41 42 59 52 49 4E 54 48", answer: ["LABYRINTH"], hint: "Hex 41 = Decimal 65 = ASCII 'A'." },
-{ id: 8, title: "Acrostic Shadow", category: "STEGANOGRAPHY", prompt: "The message isn't what the sentences say—it's how they begin.", cipher: "Shadows creep across the floor,\nAlways watching every door.\nNever speak a single word,\nCrows will carry what they heard.\nTime dissolves inside the dark,\nUnderstanding leaves its mark,\nMemories fade into the night.", answer: ["SANCTUM"], hint: "Read the first letter of each line vertically." },
-{ id: 9, title: "Boolean Gates", category: "DIGITAL LOGIC", prompt: "Evaluate the final output (1 or 0) given: A = 1, B = 0, C = 1.", cipher: "( (A AND B) OR (NOT B AND C) ) XOR (A AND C)", answer: ["0"], hint: "(1 AND 0)=0. (NOT 0 AND 1)=1. Left side is (0 OR 1)=1. Right side is (1 AND 1)=1. 1 XOR 1 = 0." },
-{ id: 10, title: "Rail Fence", category: "TRANSPOSITION", prompt: "This text was written in a zig-zag pattern across 2 rails and read off row by row. Reconstruct the word.", cipher: "P H N T M\n A O M", answer: ["PHANTOM"], hint: "Alternate taking one letter from the top row and one from the bottom row: P-A-H-O..." },
-{ id: 11, title: "Prime Clock", category: "MODULAR ARITHMETIC", prompt: "If it is currently 9:00 on a standard 12-hour clock, what hour will it be in 1,000 hours?", cipher: "(9 + 1000) mod 12 = ?", answer: ["1", "1:00"], hint: "Divide 1000 by 12 and find the remainder. Add that remainder to 9." },
-{ id: 12, title: "Vigenère Lock", category: "POLYALPHABETIC CIPHER", prompt: "Decrypt the ciphertext using the repeating keyword: KEY", cipher: "CIPHERTEXT: RIJVS\nKEYWORD: KEYKE", answer: ["HELLO"], hint: "Subtract the keyword letter's position (K=10, E=4, Y=24) from the ciphertext letter (R=17 -> 17-10=7 -> H)." },
-{ id: 13, title: "Chemical Spelling", category: "PERIODIC TABLE", prompt: "Convert these atomic numbers into their element symbols to spell a word.", cipher: "74 - 53 - 90 - 68", answer: ["WITHER"], hint: "74 is Tungsten (W), 53 is Iodine (I)..." },
-{ id: 14, title: "Keyboard Shift", category: "QWERTY CIPHER", prompt: "Every letter was typed one key to the RIGHT of the intended letter on a standard US QWERTY keyboard.", cipher: "E U T R S F", answer: ["WIZARD"], hint: "Look one key to the left of E (W), U (I), T (Z)..." },
-{ id: 15, title: "The Safe Combination", category: "NUMBER DEDUCTION", prompt: "Find the 3-digit PIN using these clues:\n1. [6, 8, 2] - One digit is right and in its place.\n2. [6, 1, 4] - One digit is right, but in the wrong place.\n3. [2, 0, 6] - Two digits are right, both in wrong places.\n4. [7, 3, 8] - Nothing is correct.\n5. [7, 8, 0] - One digit is right, in the wrong place.", cipher: "[ ? - ? - ? ]", answer: ["042"], hint: "Clue 4 eliminates 7, 3, 8. Clue 5 tells you 0 is in the code, and from Clue 3 it must be in the first position." },
-{ id: 16, title: "Base64 Payload", category: "ENCODING", prompt: "Decode this standard Base64 string.", cipher: "Q0hST05PUw==", answer: ["CHRONOS"], hint: "In Base64, 'Q0hS' decodes to 'CHR'." },
-{ id: 17, title: "Roman Math", category: "NUMERAL SYSTEMS", prompt: "Solve the equation and write the answer as a standard integer.", cipher: "(MCMXCIX - MDCCLXXVI) + XLII", answer: ["265"], hint: "MCMXCIX = 1999. MDCCLXXVI = 1776. XLII = 42." },
-{ id: 18, title: "Polybius Grid", category: "COORDINATE CIPHER", prompt: "Using a standard 5x5 Polybius square (I/J share cell 24), decode the row-column pairs.", cipher: "15 13 23 34 15 43", answer: ["ECHOES"], hint: "Row 1, Col 5 = E. Row 1, Col 3 = C." },
-{ id: 19, title: "The Ouroboros", category: "META-PUZZLE", prompt: "Take the FIRST letter of your answer to Level 1, the SECOND letter of Level 2, the THIRD letter of Level 5, and the FOURTH letter of Level 7.", cipher: "L1[1] + L2[2] + L5[3] + L7[4]", answer: ["OARY"], hint: "L1=OBSIDIAN (O), L2=PARADOX (A), L5=VORTEX (R), L7=LABYRINTH (Y)." },
-{ id: 20, title: "The Architect's Singularity", category: "FINAL BOSS", prompt: "Combine all layers:\n1. Decode Base64: U0hBRE9X\n2. Reverse the resulting word.\n3. Apply a Caesar shift of +1 to each letter.\n4. Append the number of levels in this game.", cipher: "FINAL OVERRIDE SEQUENCE", answer: ["XPEBIT20"], hint: "U0hBRE9X = SHADOW. Reversed = WODAHS. Shifted +1 = XPEBIT. Append 20." }
-];
-const SECRETS = [
-{ code: "OVERRIDE77", name: "CSS Inspector", desc: "Found hidden inside the stylesheet rules.", points: 250 },
-{ code: "GHOSTPROTOCOL", name: "Source Diver", desc: "Discovered in the HTML source comments.", points: 250 },
-{ code: "DEVCONSOLE99", name: "Console Hacker", desc: "Intercepted from the browser developer console.", points: 250 },
-{ code: "VILWVW", name: "Atbash Bonus", desc: "Decoded from Level 4's hidden cipher text.", points: 250 },
-{ code: "ARCHITECT", name: "Master Key", desc: "Awarded for beating Level 20 (or guessing the creator).", points: 500 }
-];
-// Game State
-let state = {
-currentLevel: 1,
-maxUnlocked: 1,
-score: 0,
-completedLevels: [],
-unlockedSecrets: [],
-usedHints: []
-};
-// Load saved state
-function loadState() {
-const saved = localStorage.getItem("cipher20_save");
-if (saved) {
-try {
-state = { ...state, ...JSON.parse(saved) };
-} catch (e) {
-console.error("Save file corrupted.");
-}
-}
-}
-function saveState() {
-localStorage.setItem("cipher20_save", JSON.stringify(state));
-}
-// DOM Elements
-const elLevelTitle = document.getElementById("level-title");
-const elLevelCategory = document.getElementById("level-category");
-const elPuzzlePrompt = document.getElementById("puzzle-prompt");
-const elCipherBlock = document.getElementById("cipher-block");
-const elInput = document.getElementById("answer-input");
-const elSubmitBtn = document.getElementById("submit-btn");
-const elFeedback = document.getElementById("feedback");
-const elHintBtn = document.getElementById("hint-btn");
-const elHintBox = document.getElementById("hint-box");
-const elLevelNav = document.getElementById("level-nav");
-const elBonusGrid = document.getElementById("bonus-grid");
-const elStatLevel = document.getElementById("stat-level");
-const elStatScore = document.getElementById("stat-score");
-const elStatSecrets = document.getElementById("stat-secrets");
-const elResetBtn = document.getElementById("reset-btn");
-function render() {
-const lvl = LEVELS.find(l => l.id === state.currentLevel);
-elLevelTitle.textContent = Level ${lvl.id}: ${lvl.title};
-elLevelCategory.textContent = lvl.category;
-elPuzzlePrompt.textContent = lvl.prompt;
-elCipherBlock.textContent = lvl.cipher;
-elStatLevel.textContent = ${state.currentLevel}/${LEVELS.length};
-elStatScore.textContent = state.score;
-elStatSecrets.textContent = ${state.unlockedSecrets.length}/${SECRETS.length};
-// Hint visibility
-if (state.usedHints.includes(lvl.id)) {
-elHintBox.textContent = HINT: ${lvl.hint};
-elHintBox.style.display = "block";
-elHintBtn.disabled = true;
-elHintBtn.textContent = "Hint Unlocked";
-} else {
-elHintBox.style.display = "none";
-elHintBtn.disabled = false;
-elHintBtn.textContent = "Request Hint (-50 pts)";
-}
-// Render Level Navigation
-elLevelNav.innerHTML = "";
-LEVELS.forEach(item => {
-const dot = document.createElement("div");
+      { id: 5, title: "Machine Tongue", category: "BINARY / ASCII", prompt: "Convert these 8-bit binary bytes into ASCII characters.", cipher: "01010110 01001111 01010010 01010100 01000101 01011000", answer: ["VORTEX"], hint: "01000001 is 65 ('A'). 01010110 is 86 ('V')." },
+      { id: 6, title: "The Liar's Door", category: "DEDUCTIVE LOGIC", prompt: "Three guards stand before three doors: Red, Blue, and Green. Only ONE guard tells the truth.\n- Guard 1: 'The exit is behind the Red door.'\n- Guard 2: 'The exit is NOT behind the Blue door.'\n- Guard 3: 'Guard 1 is lying.'\nWhich color door hides the exit?", cipher: "RED // BLUE // GREEN", answer: ["BLUE"], hint: "Guard 1 and Guard 3 contradict each other, so one of them MUST be telling the truth. That means Guard 2 is lying." },
+      { id: 7, title: "Hexadecimal Ghost", category: "BASE-16", prompt: "Decode this hexadecimal string into plain English text.", cipher: "4C 41 42 59 52 49 4E 54 48", answer: ["LABYRINTH"], hint: "Hex 41 = Decimal 65 = ASCII 'A'." },
+      { id: 8, title: "Acrostic Shadow", category: "STEGANOGRAPHY", prompt: "The message isn't what the sentences say—it's how they begin.", cipher: "Shadows creep across the floor,\nAlways watching every door.\nNever speak a single word,\nCrows will carry what they heard.\nTime dissolves inside the dark,\nUnderstanding leaves its mark,\nMemories fade into the night.", answer: ["SANCTUM"], hint: "Read the first letter of each line vertically." },
+      { id: 9, title: "Boolean Gates", category: "DIGITAL LOGIC", prompt: "Evaluate the final output (1 or 0) given: A = 1, B = 0, C = 1.", cipher: "( (A AND B) OR (NOT B AND C) ) XOR (A AND C)", answer: ["0"], hint: "(1 AND 0)=0. (NOT 0 AND 1)=1. Left side is (0 OR 1)=1. Right side is (1 AND 1)=1. 1 XOR 1 = 0." },
+      { id: 10, title: "Rail Fence", category: "TRANSPOSITION", prompt: "This text was written in a zig-zag pattern across 2 rails and read off row by row. Reconstruct the word.", cipher: "P H N T M\n A O M", answer: ["PHANTOM"], hint: "Alternate taking one letter from the top row and one from the bottom row: P-A-H-O..." },
+      { id: 11, title: "Prime Clock", category: "MODULAR ARITHMETIC", prompt: "If it is currently 9:00 on a standard 12-hour clock, what hour will it be in 1,000 hours?", cipher: "(9 + 1000) mod 12 = ?", answer: ["1", "1:00"], hint: "Divide 1000 by 12 and find the remainder. Add that remainder to 9." },
+      { id: 12, title: "Vigenère Lock", category: "POLYALPHABETIC CIPHER", prompt: "Decrypt the ciphertext using the repeating keyword: KEY", cipher: "CIPHERTEXT: RIJVS\nKEYWORD: KEYKE", answer: ["HELLO"], hint: "Subtract the keyword letter's position (K=10, E=4, Y=24) from the ciphertext letter (R=17 -> 17-10=7 -> H)." },
+      { id: 13, title: "Chemical Spelling", category: "PERIODIC TABLE", prompt: "Convert these atomic numbers into their element symbols to spell a word.", cipher: "74 - 53 - 90 - 68", answer: ["WITHER"], hint: "74 is Tungsten (W), 53 is Iodine (I)..." },
+      { id: 14, title: "Keyboard Shift", category: "QWERTY CIPHER", prompt: "Every letter was typed one key to the RIGHT of the intended letter on a standard US QWERTY keyboard.", cipher: "E U T R S F", answer: ["WIZARD"], hint: "Look one key to the left of E (W), U (I), T (Z)..." },
+      { id: 15, title: "The Safe Combination", category: "NUMBER DEDUCTION", prompt: "Find the 3-digit PIN using these clues:\n1. [6, 8, 2] - One digit is right and in its place.\n2. [6, 1, 4] - One digit is right, but in the wrong place.\n3. [2, 0, 6] - Two digits are right, both in wrong places.\n4. [7, 3, 8] - Nothing is correct.\n5. [7, 8, 0] - One digit is right, in the wrong place.", cipher: "[ ? - ? - ? ]", answer: ["042"], hint: "Clue 4 eliminates 7, 3, 8. Clue 5 tells you 0 is in the code, and from Clue 3 it must be in the first position." },
+      { id: 16, title: "Base64 Payload", category: "ENCODING", prompt: "Decode this standard Base64 string.", cipher: "Q0hST05PUw==", answer: ["CHRONOS"], hint: "In Base64, 'Q0hS' decodes to 'CHR'." },
+      { id: 17, title: "Roman Math", category: "NUMERAL SYSTEMS", prompt: "Solve the equation and write the answer as a standard integer.", cipher: "(MCMXCIX - MDCCLXXVI) + XLII", answer: ["265"], hint: "MCMXCIX = 1999. MDCCLXXVI = 1776. XLII = 42." },
+      { id: 18, title: "Polybius Grid", category: "COORDINATE CIPHER", prompt: "Using a standard 5x5 Polybius square (I/J share cell 24), decode the row-column pairs.", cipher: "15 13 23 34 15 43", answer: ["ECHOES"], hint: "Row 1, Col 5 = E. Row 1, Col 3 = C." },
+      { id: 19, title: "The Ouroboros", category: "META-PUZZLE", prompt: "Take the FIRST letter of your answer to Level 1, the SECOND letter of Level 2, the THIRD letter of Level 5, and the FOURTH letter of Level 7.", cipher: "L1[1] + L2[2] + L5[3] + L7[4]", answer: ["OARY"], hint: "L1=OBSIDIAN (O), L2=PARADOX (A), L5=VORTEX (R), L7=LABYRINTH (Y)." },
+      { id: 20, title: "The Architect's Singularity", category: "FINAL BOSS", prompt: "Combine all layers:\n1. Decode Base64: U0hBRE9X\n2. Reverse the resulting word.\n3. Apply a Caesar shift of +1 to each letter.\n4. Append the number of levels in this game.", cipher: "FINAL OVERRIDE SEQUENCE", answer: ["XPEBIT20"], hint: "U0hBRE9X = SHADOW. Reversed = WODAHS. Shifted +1 = XPEBIT. Append 20." }
+    ];
+
+    const SECRETS = [
+      { code: "OVERRIDE77", name: "CSS Inspector", desc: "Found hidden inside the stylesheet rules.", points: 250 },
+      { code: "GHOSTPROTOCOL", name: "Source Diver", desc: "Discovered in the HTML source comments.", points: 250 },
+      { code: "DEVCONSOLE99", name: "Console Hacker", desc: "Intercepted from the browser developer console.", points: 250 },
+      { code: "VILWVW", name: "Atbash Bonus", desc: "Decoded from Level 4's hidden cipher text.", points: 250 },
+      { code: "ARCHITECT", name: "Master Key", desc: "Awarded for beating Level 20 (or guessing the creator).", points: 500 }
+    ];
+
+    // Game State
+    let state = {
+      currentLevel: 1,
+      maxUnlocked: 1,
+      score: 0,
+      completedLevels: [],
+      unlockedSecrets: [],
+      usedHints: []
+    };
+
+    // Load saved state
+    function loadState() {
+      const saved = localStorage.getItem("cipher20_save");
+      if (saved) {
+        try {
+          state = { ...state, ...JSON.parse(saved) };
+        } catch (e) {
+          console.error("Save file corrupted.");
+        }
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("cipher20_save", JSON.stringify(state));
+    }
+
+    // DOM Elements
+    const elLevelTitle = document.getElementById("level-title");
+    const elLevelCategory = document.getElementById("level-category");
+    const elPuzzlePrompt = document.getElementById("puzzle-prompt");
+    const elCipherBlock = document.getElementById("cipher-block");
+    const elInput = document.getElementById("answer-input");
+    const elSubmitBtn = document.getElementById("submit-btn");
+    const elFeedback = document.getElementById("feedback");
+    const elHintBtn = document.getElementById("hint-btn");
+    const elHintBox = document.getElementById("hint-box");
+    const elLevelNav = document.getElementById("level-nav");
+    const elBonusGrid = document.getElementById("bonus-grid");
+    const elStatLevel = document.getElementById("stat-level");
+    const elStatScore = document.getElementById("stat-score");
+    const elStatSecrets = document.getElementById("stat-secrets");
+    const elResetBtn = document.getElementById("reset-btn");
+
+    function render() {
+      const lvl = LEVELS.find(l => l.id === state.currentLevel);
+      elLevelTitle.textContent = `Level ${lvl.id}: ${lvl.title}`;
+      elLevelCategory.textContent = lvl.category;
+      elPuzzlePrompt.textContent = lvl.prompt;
+      elCipherBlock.textContent = lvl.cipher;
+      elStatLevel.textContent = `${state.currentLevel}/${LEVELS.length}`;
+      elStatScore.textContent = state.score;
+      elStatSecrets.textContent = `${state.unlockedSecrets.length}/${SECRETS.length}`;
+
+      // Hint visibility
+      if (state.usedHints.includes(lvl.id)) {
+        elHintBox.textContent = `HINT: ${lvl.hint}`;
+        elHintBox.style.display = "block";
+        elHintBtn.disabled = true;
+        elHintBtn.textContent = "Hint Unlocked";
+      } else {
+        elHintBox.style.display = "none";
+        elHintBtn.disabled = false;
+        elHintBtn.textContent = "Request Hint (-50 pts)";
+      }
+
+      // Render Level Navigation
+      elLevelNav.innerHTML = "";
+      LEVELS.forEach(item => {
+        const dot = document.createElement("div");
+Use code with caution.
 dot.className = "nav-dot";
 dot.textContent = item.id;
 if (item.id === state.currentLevel) dot.classList.add("active");
