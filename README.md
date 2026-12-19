@@ -48,5 +48,4 @@ If you want to achieve a 100% completion score, solving the 20 main levels is on
 
 ---
 
-## 📄 License
-This project is open source and available under the [MIT License](LICENSE).
+
