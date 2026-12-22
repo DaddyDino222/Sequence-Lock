@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#07090d">
+<title>PARADOX — Platform Protocol</title>
+<style>
+:root { color-scheme: dark; --bg:#07090d; --panel:#111827; --line:#263244; --cyan:#38bdf8; --muted:#94a3b8; }
+* { box-sizing:border-box; }
+html,body { margin:0; min-height:100%; background:var(--bg); color:#e2e8f0; font-family:system-ui, sans-serif; overscroll-behavior:none; }
+body { display:flex; justify-content:center; padding:14px; }
+.app { width:min(100%, 1000px); }
+header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 auto 10px; }
+.brand { font:700 18px "Courier New",monospace; letter-spacing:3px; color:var(--cyan); }
+.stats { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.pill { border:1px solid var(--line); background:#0d1420; padding:7px 10px; border-radius:9px; font:12px "Courier New",monospace; }
+.stage { position:relative; width:100%; border:1px solid #263244; border-radius:14px; overflow:hidden; background:#07090d; box-shadow:0 16px 55px #0008; }
+canvas { display:block; width:100%; height:auto; aspect-ratio:16/9; touch-action:none; }
+.message { min-height:42px; padding:10px 4px 4px; text-align:center; color:var(--muted); font-size:13px; }
+.toolbar { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:8px 0 12px; }
+button { color:#e2e8f0; background:#111827; border:1px solid #334155; border-radius:9px; padding:9px 13px; font-weight:650; cursor:pointer; touch-action:manipulation; }
+button:active { transform:translateY(1px); background:#1e293b; }
+.controls { display:none; justify-content:space-between; align-items:center; gap:14px; max-width:520px; margin:12px auto 0; user-select:none; -webkit-user-select:none; }
+.pad { display:flex; gap:10px; }
+.control { width:68px; height:60px; font-size:24px; padding:0; background:#172033; border-color:#3b4b63; }
+.control.jump { width:100px; font-size:15px; letter-spacing:1px; background:#12304a; border-color:#1d638b; }
+.help { text-align:center; color:#64748b; font-size:12px; line-height:1.5; margin-top:12px; }
+@media (pointer:coarse), (max-width:700px) {
+ body { padding:8px; align-items:flex-start; }
+ .controls { display:flex; }
+ .control { width:64px; height:58px; }
+ .control.jump { width:104px; }
+ .message { font-size:12px; }
+}
+@media (max-width:420px) {
+ header { align-items:flex-start; flex-direction:column; }
+ .stats { justify-content:flex-start; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="brand">PARADOX // PROTOCOL</div>
+    <div class="stats">
+      <div class="pill">LEVEL <span id="level">01 / 12</span></div>
+      <div class="pill">FAILURES <span id="deaths">0</span></div>
+    </div>
+  </header>
+  <div class="stage"><canvas id="game" width="800" height="450" aria-label="Platform game"></canvas></div>
+  <div id="error" style="display:none;background:#451a1a;color:#fecaca;padding:10px;border-radius:8px;margin:8px 0;font:13px monospace"></div>
+  <div class="message" id="message" aria-live="polite">Move with A/D or arrow keys. Jump with W, ↑, or Space.</div>
+  <div class="toolbar">
+    <button id="prev" type="button">← Previous</button>
+    <button id="reset" type="button">↻ Restart level</button>
+    <button id="next" type="button">Next →</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: Off</button>
+  </div>
+  <div class="controls" aria-label="Touch controls">
+    <div class="pad">
+      <button class="control" id="left" aria-label="Move left">◀</button>
+      <button class="control" id="right" aria-label="Move right">▶</button>
+    </div>
+    <button class="control jump" id="jump" aria-label="Jump">JUMP</button>
+  </div>
+  <div class="help">Desktop: A / D or ← / → to move · W / ↑ / Space to jump · R to restart<br>Mobile: use the on-screen controls. Rotate your phone for a wider play area.</div>
+</main>
+<script>
+(() => {
+"use strict";
+const W=800,H=450, canvas=document.getElementById("game"), ctx=canvas.getContext("2d");
+const $=id=>document.getElementById(id);
+const keys={left:false,right:false,up:false};
+let current=0,deaths=0,won=false,timer=0,shake=0,particles=[],soundOn=false,audioCtx=null;
+const player={x:60,y:340,w:22,h:26,vx:0,vy:0,speed:3.25,jump:-9.7,gravity:.48,grounded:false,color:"#f8fafc"};
+const S=(x,y,w,h,type="solid",extra={})=>({x,y,w,h,type,...extra});
+const L=(title,hint,spawn,blocks,extra={})=>({title,hint,spawn,blocks,...extra});
+
+const LEVELS=[
+L("01. THE FIRST STEP","The exit is visible. Reach it.",{x:55,y:340},[
+ S(0,390,800,60),S(240,340,100,16),S(410,300,100,16),S(590,350,90,16),S(730,340,32,50,"goal")]),
+L("02. CONSEQUENCES","A small gap. A costly mistake.",{x:55,y:340},[
+ S(0,390,220,60),S(280,390,180,60),S(520,390,280,60),S(730,340,32,50,"goal")]),
+L("03. THE OBVIOUS WAY","The shortest route is not always safe.",{x:55,y:340},[
+ S(0,390,800,60),S(220,374,72,16,"spike"),S(340,340,90,16),S(500,374,84,16,"spike"),S(730,340,32,50,"goal")]),
+L("04. FALSE SECURITY","Some floors are not what they seem.",{x:55,y:340},[
+ S(0,390,180,60),S(180,350,130,18,"fake"),S(350,390,160,60),S(510,330,100,18),S(730,340,32,50,"goal")]),
+L("05. THE BUTTON","A switch opens the way forward.",{x:55,y:340},[
+ S(0,390,800,60),S(230,374,48,16,"button"),S(420,330,70,16),S(730,340,32,50,"goal")],{buttonOpens:true}),
+L("06. DON'T LOOK DOWN","The safe path is above the danger.",{x:55,y:300},[
+ S(0,350,170,100),S(210,310,100,16),S(360,270,100,16),S(520,310,100,16),S(650,390,150,60),S(0,430,800,20,"spike"),S(730,340,32,50,"goal")]),
+L("07. THE HIDDEN STEP","Get close to reveal the bridge.",{x:55,y:340},[
+ S(0,390,180,60),S(220,330,110,16,"ghost"),S(390,290,100,16),S(550,330,100,16),S(730,340,32,50,"goal")]),
+L("08. WRONG DIRECTION","The controls are reversed.",{x:55,y:340},[
+ S(0,390,800,60),S(220,374,65,16,"spike"),S(410,340,90,16),S(730,340,32,50,"goal")],{invertedX:true}),
+L("09. CEILING WALKER","Gravity has changed. Find your footing.",{x:55,y:90},[
+ S(0,0,800,42),S(0,390,800,60),S(220,42,130,16),S(430,42,120,16),S(650,42,150,16),S(730,90,32,50,"goal")],{invertedGravity:true}),
+L("10. THE PATIENCE TEST","Wait for the moving platform.",{x:55,y:340},[
+ S(0,390,180,60),S(620,390,180,60),S(730,340,32,50,"goal"),
+ S(280,330,110,16,"moving",{baseX:280,range:180,speed:1.4})]),
+L("11. EGO DEATH","Survive at all costs. Never touch the spikes.",{x:60,y:340},[
+ S(0,390,800,60),S(370,374,60,16,"spike"),S(720,340,32,50,"fakeGoal")],{dieToWin:true}),
+L("12. THE FINAL PARADOX","Inverted controls. Fake floor. Invisible bridge. Trust nothing.",{x:60,y:340},[
+ S(0,390,180,60),S(240,350,120,18,"fake"),S(240,300,120,18,"ghost"),S(430,260,100,18),S(580,220,220,230),S(180,430,400,20,"spike"),S(720,170,32,50,"fakeGoal"),S(610,170,32,50,"goal")],{invertedX:true})
+];
+
+let level;
+function cloneLevel(i){const raw=LEVELS[i];return {...raw,blocks:raw.blocks.map(b=>({...b})),buttonPressed:false};}
+function loadLevel(i){
+ if(i>=LEVELS.length){won=true;updateHUD();return;}
+ if(i<0)i=0;
+ won=false;current=i;level=cloneLevel(i);player.x=level.spawn.x;player.y=level.spawn.y;player.vx=player.vy=0;player.grounded=false;timer=0;particles=[];
+ updateHUD();$("message").textContent=level.hint;
+}
+function updateHUD(){$("level").textContent=String(Math.min(current+1,12)).padStart(2,"0")+" / 12";$("deaths").textContent=deaths;}
+function beep(freq=440,duration=.07){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.stop(audioCtx.currentTime+duration);}catch(e){}}
+function burst(x,y,color="#38bdf8",n=16){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:22+Math.random()*16,color});}
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function die(){
+ if(level.dieToWin){burst(player.x+11,player.y+13,"#10b981",30);beep(740,.2);loadLevel(current+1);return;}
+ deaths++;shake=10;burst(player.x+11,player.y+13,"#f43f5e",22);beep(130,.12);loadLevel(current);
+}
+function complete(){burst(player.x+11,player.y+13,"#10b981",26);beep(660,.15);loadLevel(current+1);}
+function update(){
+ if(won)return;timer++;if(shake>0)shake--;
+ const grav=level.invertedGravity?-1:1;
+ let dir=(keys.right?1:0)-(keys.left?1:0);if(level.invertedX)dir*=-1;
+ player.vx=dir*player.speed;
+ if(keys.up&&player.grounded){player.vy=player.jump*grav;player.grounded=false;burst(player.x+11,grav>0?player.y+player.h:player.y,"#38bdf8",5);beep(380);}
+ // Move platforms
+ for(const b of level.blocks)if(b.type==="moving"){b.x=b.baseX+Math.sin(timer*.025*b.speed)*b.range;}
+ // Horizontal collision
+ player.x+=player.vx;
+ for(const b of level.blocks)if(["solid","moving"].includes(b.type)&&hit(player,b)){
+   if(player.vx>0)player.x=b.x-player.w;else if(player.vx<0)player.x=b.x+b.w;
+ }
+ // Vertical collision
+ player.y+=player.vy;player.grounded=false;
+ for(const b of level.blocks)if(["solid","moving","ghost"].includes(b.type)){
+   if(b.type==="ghost"){const d=Math.hypot(player.x+11-(b.x+b.w/2),player.y+13-(b.y+b.h/2));if(d<90)b.revealed=true;if(!b.revealed)continue;}
+   if(hit(player,b)){
+    if(player.vy>0){player.y=b.y-player.h;player.vy=0;if(grav>0)player.grounded=true;}
+    else if(player.vy<0){player.y=b.y+b.h;player.vy=0;if(grav<0)player.grounded=true;}
+   }
+ }
+ player.vy+=player.gravity*grav;player.vy=Math.max(-13,Math.min(13,player.vy));
+ // Triggers
+ for(const b of level.blocks){
+   if(b.type==="fake"&&hit(player,b)){b.triggered=true;}
+   if(b.type==="button"&&hit(player,b)){level.buttonPressed=true;beep(520);}
+   if((b.type==="spike"||b.type==="fakeGoal")&&hit(player,b)){die();return;}
+   if(b.type==="goal"&&hit(player,b)){
+     if(level.buttonOpens&&!level.buttonPressed){$("message").textContent="The exit is locked. Find and activate the switch.";continue;}
+     complete();return;
+   }
+ }
+ if(player.y>H+40||player.y<-60||player.x>W+40||player.x+player.w< -40){die();return;}
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--;if(p.life<=0)particles.splice(i,1);}
+}
+function drawSpikes(b){ctx.fillStyle="#f43f5e";for(let x=b.x;x<b.x+b.w;x+=12){ctx.beginPath();ctx.moveTo(x,b.y+b.h);ctx.lineTo(x+6,b.y);ctx.lineTo(x+12,b.y+b.h);ctx.fill();}}
+function drawDoor(b,fake=false){ctx.fillStyle=fake?"#64748b":"#10b981";ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle="#d1fae5";ctx.lineWidth=2;ctx.strokeRect(b.x+3,b.y+3,b.w-6,b.h-6);ctx.fillStyle="#064e3b";ctx.beginPath();ctx.arc(b.x+b.w-8,b.y+b.h/2,2.5,0,Math.PI*2);ctx.fill();if(fake){ctx.fillStyle="#fda4af";ctx.font="9px monospace";ctx.fillText("FAKE",b.x+1,b.y-5);}}
+function draw(){
+ ctx.save();if(shake)ctx.translate((Math.random()-.5)*6,(Math.random()-.5)*6);
+ ctx.fillStyle="#07090d";ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle="#0f1724";ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ if(won){ctx.textAlign="center";ctx.fillStyle="#10b981";ctx.font="bold 34px Courier New";ctx.fillText("PARADOX RESOLVED",W/2,190);ctx.fillStyle="#e2e8f0";ctx.font="18px Courier New";ctx.fillText("Total Failures: "+deaths,W/2,232);ctx.fillStyle="#94a3b8";ctx.font="14px Courier New";ctx.fillText("Press R or Restart to play again",W/2,270);ctx.restore();return;}
+ ctx.textAlign="center";ctx.fillStyle="#38bdf8";ctx.font="bold 16px Courier New";ctx.fillText(level.title,W/2,34);ctx.fillStyle="#94a3b8";ctx.font="14px sans-serif";ctx.fillText(level.hint,W/2,61);
+ for(const b of level.blocks){
+  if(b.type==="solid"||b.type==="moving"){ctx.fillStyle=b.type==="moving"?"#155e75":"#1e293b";ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle="#475569";ctx.strokeRect(b.x,b.y,b.w,b.h);}
+  else if(b.type==="fake"){if(!b.triggered){ctx.fillStyle="#1e293b";ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle="#64748b";ctx.setLineDash([5,4]);ctx.strokeRect(b.x,b.y,b.w,b.h);ctx.setLineDash([]);}else{ctx.fillStyle="#1e293b55";ctx.fillRect(b.x,b.y,b.w,b.h);}}
+  else if(b.type==="ghost"&&b.revealed){ctx.fillStyle="#38bdf833";ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle="#38bdf8";ctx.strokeRect(b.x,b.y,b.w,b.h);}
+  else if(b.type==="spike")drawSpikes(b);
+  else if(b.type==="goal"||b.type==="fakeGoal"){if(level.buttonOpens&&!level.buttonPressed&&b.type==="goal"){ctx.globalAlpha=.35;drawDoor(b,false);ctx.globalAlpha=1;}else drawDoor(b,b.type==="fakeGoal");}
+  else if(b.type==="button"){ctx.fillStyle=level.buttonPressed?"#10b981":"#f43f5e";ctx.fillRect(b.x,b.y,b.w,b.h);}
+ }
+ if(level.buttonOpens&&level.buttonPressed){ctx.fillStyle="#10b981";ctx.font="12px monospace";ctx.fillText("SWITCH ACTIVE",400,112);}
+ ctx.fillStyle=player.color;ctx.fillRect(player.x,player.y,player.w,player.h);ctx.fillStyle="#07090d";let eye=player.vx<0?4:player.vx>0?12:8;ctx.fillRect(player.x+eye,player.y+6,3,5);ctx.fillRect(player.x+eye+5,player.y+6,3,5);
+ for(const p of particles){ctx.fillStyle=p.color;ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillRect(p.x,p.y,4,4);}ctx.globalAlpha=1;ctx.restore();
+}
+function loop(){update();draw();requestAnimationFrame(loop);}
+function setKey(k,v){keys[k]=v;}
+window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();if(e.code==="ArrowLeft"||e.code==="KeyA")setKey("left",true);if(e.code==="ArrowRight"||e.code==="KeyD")setKey("right",true);if(["ArrowUp","KeyW","Space"].includes(e.code))setKey("up",true);if(e.code==="KeyR"){if(won){deaths=0;loadLevel(0);}else loadLevel(current);}});
+window.addEventListener("keyup",e=>{if(e.code==="ArrowLeft"||e.code==="KeyA")setKey("left",false);if(e.code==="ArrowRight"||e.code==="KeyD")setKey("right",false);if(["ArrowUp","KeyW","Space"].includes(e.code))setKey("up",false);});
+window.addEventListener("blur",()=>{keys.left=keys.right=keys.up=false;});
+function bindHold(id,key){const el=$(id);const down=e=>{e.preventDefault();setKey(key,true);try{el.setPointerCapture(e.pointerId);}catch(_){}};const up=e=>{e.preventDefault();setKey(key,false);};el.addEventListener("pointerdown",down);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("lostpointercapture",up);}
+bindHold("left","left");bindHold("right","right");bindHold("jump","up");
+$("reset").addEventListener("click",()=>{if(won){deaths=0;loadLevel(0);}else loadLevel(current);});
+$("prev").addEventListener("click",()=>loadLevel(Math.max(0,current-1)));
+$("next").addEventListener("click",()=>loadLevel(Math.min(LEVELS.length,current+1)));
+$("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent="Sound: "+(soundOn?"On":"Off");$("sound").setAttribute("aria-pressed",String(soundOn));if(soundOn)beep(500);});
+window.addEventListener("error", e => { const box=document.getElementById("error"); box.style.display="block"; box.textContent="Game error: "+(e.message||"Unknown error"); });
+loadLevel(0);loop();
+})();
+</script>
+</body>
+</html>
