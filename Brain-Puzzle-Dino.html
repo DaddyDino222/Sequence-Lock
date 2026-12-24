@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino Ninja: 15 Trials</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    #game-wrapper {
+      width: 100%;
+      max-width: 860px;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    header {
+      background: #0f172a;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #334155;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 {
+      font-size: 1.25rem;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+    }
+    .stats {
+      display: flex;
+      gap: 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .badge {
+      background: #334155;
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: #e2e8f0;
+    }
+    .badge span {
+      color: #4ade80;
+    }
+    #puzzle-screen, #course-screen, #victory-screen {
+      padding: 28px;
+      min-height: 460px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    #puzzle-screen.active, #course-screen.active, #victory-screen.active {
+      display: flex;
+    }
+    .phase-tag {
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    #puzzle-title {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      color: #f8fafc;
+    }
+    #puzzle-prompt {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      max-width: 620px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+      background: #0f172a;
+      padding: 18px 22px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    #puzzle-interactive {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    input[type="text"] {
+      padding: 12px 16px;
+      font-size: 1.05rem;
+      border-radius: 8px;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      outline: none;
+      width: 240px;
+      text-align: center;
+    }
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+    }
+    button {
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #38bdf8;
+      color: #0f172a;
+      transition: transform 0.1s, background 0.2s;
+    }
+    button:hover {
+      background: #7dd3fc;
+      transform: translateY(-1px);
+    }
+    button.secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+    button.secondary:hover {
+      background: #475569;
+    }
+    .grid-btn {
+      width: 64px;
+      height: 64px;
+      font-size: 1.2rem;
+      background: #334155;
+      color: #f8fafc;
+      border: 2px solid #475569;
+    }
+    .grid-btn.lit {
+      background: #4ade80;
+      color: #0f172a;
+      border-color: #86efac;
+    }
+    #puzzle-feedback {
+      margin-top: 12px;
+      font-weight: 600;
+      min-height: 24px;
+      color: #f87171;
+    }
+    #course-screen {
+      padding: 16px;
+    }
+    canvas {
+      background: linear-gradient(180deg, #020617 0%, #1e1b4b 100%);
+      border: 2px solid #475569;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 820px;
+      height: auto;
+      display: block;
+    }
+    .controls-hint {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 820px;
+    }
+    #level-select {
+      padding: 10px 20px;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .lvl-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      padding: 0;
+      background: #334155;
+      color: #94a3b8;
+    }
+    .lvl-dot.unlocked {
+      background: #1d4ed8;
+      color: #fff;
+    }
+    .lvl-dot.current {
+      background: #38bdf8;
+      color: #0f172a;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+    .lvl-dot.done {
+      background: #16a34a;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <header>
+      <h1>🦖 DINO NINJA: 15 TRIALS</h1>
+      <div class="stats">
+        <div class="badge">Level: <span id="hud-level">1 / 15</span></div>
+        <div class="badge">Phase: <span id="hud-phase">Puzzle</span></div>
+        <div class="badge">Falls: <span id="hud-falls">0</span></div>
+      </div>
+    </header>
+
+    <!-- PHASE 1: PUZZLE SCREEN -->
+    <section id="puzzle-screen" class="active">
+      <div class="phase-tag">Stage 1: Brain Trial</div>
+      <h2 id="puzzle-title">Level 1 Puzzle</h2>
+      <div id="puzzle-prompt">Loading puzzle...</div>
+      <div id="puzzle-interactive"></div>
+      <div style="display:flex; gap:10px;">
+        <button id="submit-btn">Unlock Ninja Course</button>
+        <button id="hint-btn" class="secondary">Hint</button>
+      </div>
+      <div id="puzzle-feedback"></div>
+    </section>
+
+    <!-- PHASE 2: 2D NINJA WARRIOR COURSE -->
+    <section id="course-screen">
+      <div class="phase-tag" style="background:#4ade80;">Stage 2: Dino Ninja Course</div>
+      <canvas id="gameCanvas" width="820" height="380"></canvas>
+      <div class="controls-hint">
+        <span>Move: <strong>A / D</strong> or <strong>◄ / ►</strong> | Jump (x2): <strong>W / Space / ▲</strong></span>
+        <span id="course-status">Reach the Golden Dojo Portal!</span>
+      </div>
+    </section>
+
+    <!-- VICTORY SCREEN -->
+    <section id="victory-screen">
+      <div class="phase-tag" style="background:#a855f7; color:#fff;">Grand Champion</div>
+      <h2 style="font-size:2rem; margin-bottom:12px;">🏆 All 15 Trials Conquered!</h2>
+      <p style="color:#cbd5e1; max-width:520px; margin-bottom:20px;">
+        Your Dino solved all 15 mind-bending puzzles and survived every ninja warrior obstacle course!
+      </p>
+      <p id="final-stats" style="font-weight:bold; color:#4ade80; margin-bottom:24px;"></p>
+      <button onclick="resetGame()">Play Again from Level 1</button>
+    </section>
+
+    <div id="level-select"></div>
+  </div>
+
+  <script>
+    const PUZZLES = [
+      {
+        title: "Trial 1: The Dojo Number Gate",
+        prompt: "Complete the sequence to open the first gate: 2, 4, 8, 16, ?",
+        answer: "32",
+        hint: "Each number doubles the previous one."
+      },
+      {
+        title: "Trial 2: Ninja Word Lock",
+        prompt: "Unscramble the ninja weapon hidden in these letters: K U N A I → Type it backward.",
+        answer: "IANUK",
+        hint: "KUNAI spelled in reverse."
+      },
+      {
+        title: "Trial 3: Dino Footprints",
+        prompt: "A T-Rex takes 3 steps forward, 1 step back, 4 steps forward, and 2 steps back. How many steps ahead of the start is it?",
+        answer: "4",
+        hint: "3 - 1 + 4 - 2 = ?"
+      },
+      {
+        title: "Trial 4: Lights Out Grid",
+        type: "lights",
+        prompt: "Turn ALL 5 temple lanterns GREEN. Clicking a lantern flips itself and its immediate neighbors!",
+        hint: "Click the middle lantern first, then adjust the edges."
+      },
+      {
+        title: "Trial 5: Caesar's Scroll",
+        prompt: "Shift each letter back by 1 in the alphabet to decode the password: D J O P",
+        answer: "DINO",
+        hint: "D→C? Wait: D-1=C... Actually shift each letter BACK by 1: E→D, J→I, O→N, P→O. Answer is DINO!"
+      },
+      {
+        title: "Trial 6: The Weight of Scales",
+        prompt: "1 Dragon = 3 Raptors. 1 Raptor = 4 Compys. How many Compys equal 2 Dragons?",
+        answer: "24",
+        hint: "2 Dragons = 6 Raptors. Multiply 6 by 4."
+      },
+      {
+        title: "Trial 7: Riddle of the Shadow",
+        prompt: "The more of me there is, the less you see. What am I? (One word)",
+        answer: "DARKNESS",
+        hint: "Ninjas hide in this when the lights go out."
+      },
+      {
+        title: "Trial 8: Prime Combination",
+        prompt: "Enter the 3-digit code made of the first three prime numbers in order.",
+        answer: "235",
+        hint: "1 is not prime. Start with 2, then 3, then..."
+      },
+      {
+        title: "Trial 9: Memory Flash",
+        type: "memory",
+        prompt: "Watch the 4-symbol sequence carefully, then click the buttons in the exact same order!",
+        hint: "Focus on the colors/numbers as they flash."
+      },
+      {
+        title: "Trial 10: Clockwork Trap",
+        prompt: "If a ninja course takes 90 seconds per attempt and you fail 3 times before succeeding on the 4th try, how many total minutes did you spend?",
+        answer: "6",
+        hint: "4 attempts × 1.5 minutes each."
+      },
+      {
+        title: "Trial 11: Binary Bridge",
+        prompt: "Convert the binary number 10110 into a standard base-10 number.",
+        answer: "22",
+        hint: "16 + 0 + 4 + 2 + 0."
+      },
+      {
+        title: "Trial 12: Mirror Math",
+        prompt: "If 11 × 11 = 4, and 22 × 22 = 16, what does 33 × 33 equal?",
+        answer: "36",
+        hint: "Add the digits of each number first: (3+3) × (3+3)."
+      },
+      {
+        title: "Trial 13: The Three Chests",
+        prompt: "Chest A says 'Gold is here.' Chest B says 'Gold is not here.' Chest C says 'Gold is not in A.' Only ONE statement is true. Which chest has the gold? (A, B, or C)",
+answer: "B",
+hint: "If gold is in B, then A is false, B is false, and C is true!"
+},
+{
+title: "Trial 14: Fibonacci Vault",
+prompt: "Find the missing number in the ancient spiral: 1, 1, 2, 3, 5, 8, 13, ?, 34",
+answer: "21",
+hint: "Add the two preceding numbers together (8 + 13)."
+},
+{
+title: "Trial 15: Grandmaster Cipher",
+prompt: "A=1, B=2, C=3... Decode the final boss key: 14 - 9 - 14 - 10 - 1",
+answer: "NINJA",
+hint: "14th letter is N, 9th is I..."
+}
+];
+let currentLevel = 0;
+let maxUnlocked = 0;
+let completedLevels = new Set();
+let totalFalls = 0;
+let lightsState = [];
+let memorySeq = [];
+let playerSeq = [];
+let memoryReady = false;
+const puzzleScreen = document.getElementById("puzzle-screen");
+const courseScreen = document.getElementById("course-screen");
+const victoryScreen = document.getElementById("victory-screen");
+const puzzleTitle = document.getElementById("puzzle-title");
+const puzzlePrompt = document.getElementById("puzzle-prompt");
+const puzzleInteractive = document.getElementById("puzzle-interactive");
+const puzzleFeedback = document.getElementById("puzzle-feedback");
+const submitBtn = document.getElementById("submit-btn");
+const hintBtn = document.getElementById("hint-btn");
+function renderLevelDots() {
+const container = document.getElementById("level-select");
+container.innerHTML = "";
+for (let i = 0; i < 15; i++) {
+const btn = document.createElement("button");
+btn.className = "lvl-dot";
+btn.textContent = i + 1;
+if (completedLevels.has(i)) btn.classList.add("done");
+else if (i <= maxUnlocked) btn.classList.add("unlocked");
+if (i === currentLevel) btn.classList.add("current");
+btn.onclick = () => {
+if (i <= maxUnlocked) {
+stopCourseLoop();
+loadPuzzle(i);
+}
+};
+container.appendChild(btn);
+}
+}
+function updateHUD(phaseName) {
+document.getElementById("hud-level").textContent = ${currentLevel + 1} / 15;
+document.getElementById("hud-phase").textContent = phaseName;
+document.getElementById("hud-falls").textContent = totalFalls;
+renderLevelDots();
+}
+function loadPuzzle(idx) {
+currentLevel = idx;
+const p = PUZZLES[idx];
+puzzleScreen.classList.add("active");
+courseScreen.classList.remove("active");
+victoryScreen.classList.remove("active");
+updateHUD("Puzzle");
+puzzleTitle.textContent = p.title;
+puzzlePrompt.textContent = p.prompt;
+puzzleFeedback.textContent = "";
+puzzleInteractive.innerHTML = "";
+submitBtn.style.display = "inline-block";
+if (p.type === "lights") {
+submitBtn.style.display = "none";
+lightsState = [true, false, true, false, true];
+renderLights();
+} else if (p.type === "memory") {
+submitBtn.style.display = "none";
+setupMemoryPuzzle();
+} else {
+const input = document.createElement("input");
+input.type = "text";
+input.id = "puzzle-input";
+input.placeholder = "Enter answer...";
+input.autocomplete = "off";
+input.addEventListener("keydown", (e) => {
+if (e.key === "Enter") checkTextAnswer();
+});
+puzzleInteractive.appendChild(input);
+setTimeout(() => input.focus(), 50);
+}
+}
+function renderLights() {
+puzzleInteractive.innerHTML = "";
+lightsState.forEach((isOn, i) => {
+const btn = document.createElement("button");
+btn.className = "grid-btn" + (isOn ? " lit" : "");
+btn.textContent = isOn ? "ON" : "OFF";
+btn.onclick = () => {
+lightsState[i] = !lightsState[i];
+if (i > 0) lightsState[i - 1] = !lightsState[i - 1];
+if (i < lightsState.length - 1) lightsState[i + 1] = !lightsState[i + 1];
+renderLights();
+if (lightsState.every(Boolean)) {
+puzzleFeedback.style.color = "#4ade80";
+puzzleFeedback.textContent = "All lanterns lit! Entering Ninja Course...";
+setTimeout(() => startCourse(currentLevel), 800);
+}
+};
+puzzleInteractive.appendChild(btn);
+});
+}
+function setupMemoryPuzzle() {
+memorySeq = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
+playerSeq = [];
+memoryReady = false;
+const labels = ["🔥", "💧", "⚡", "🍃"];
+const buttons = [];
+labels.forEach((sym, i) => {
+const btn = document.createElement("button");
+btn.className = "grid-btn";
+btn.textContent = sym;
+btn.onclick = () => {
+if (!memoryReady) return;
+btn.classList.add("lit");
+setTimeout(() => btn.classList.remove("lit"), 200);
+playerSeq.push(i);
+const step = playerSeq.length - 1;
+if (playerSeq[step] !== memorySeq[step]) {
+puzzleFeedback.style.color = "#f87171";
+puzzleFeedback.textContent = "Wrong sequence! Replaying pattern...";
+memoryReady = false;
+setTimeout(() => playMemorySequence(buttons), 1000);
+} else if (playerSeq.length === memorySeq.length) {
+puzzleFeedback.style.color = "#4ade80";
+puzzleFeedback.textContent = "Pattern matched! Entering Ninja Course...";
+setTimeout(() => startCourse(currentLevel), 800);
+}
+};
+puzzleInteractive.appendChild(btn);
+buttons.push(btn);
+});
+const replayBtn = document.createElement("button");
+replayBtn.className = "secondary";
+replayBtn.textContent = "Replay Flash";
+replayBtn.onclick = () => {
+if (memoryReady) playMemorySequence(buttons);
+};
+puzzleInteractive.appendChild(replayBtn);
+setTimeout(() => playMemorySequence(buttons), 600);
+}
+function playMemorySequence(buttons) {
+playerSeq = [];
+memoryReady = false;
+puzzleFeedback.style.color = "#38bdf8";
+puzzleFeedback.textContent = "Watch closely...";
+memorySeq.forEach((idx, step) => {
+setTimeout(() => {
+buttons[idx].classList.add("lit");
+setTimeout(() => buttons[idx].classList.remove("lit"), 350);
+}, step * 650);
+});
+setTimeout(() => {
+memoryReady = true;
+puzzleFeedback.textContent = "Your turn! Repeat the 4 symbols.";
+}, memorySeq.length * 650 + 100);
+}
+function checkTextAnswer() {
+const input = document.getElementById("puzzle-input");
+if (!input) return;
+const val = input.value.trim().toUpperCase();
+const expected = PUZZLES[currentLevel].answer.toUpperCase();
+if (val === expected) {
+puzzleFeedback.style.color = "#4ade80";
+puzzleFeedback.textContent = "Correct! Gate unlocked!";
+setTimeout(() => startCourse(currentLevel), 650);
+} else {
+puzzleFeedback.style.color = "#f87171";
+puzzleFeedback.textContent = "Incorrect code. Try again or use a hint!";
+}
+}
+submitBtn.onclick = checkTextAnswer;
+hintBtn.onclick = () => {
+puzzleFeedback.style.color = "#fbbf24";
+puzzleFeedback.textContent = "Hint: " + PUZZLES[currentLevel].hint;
+};
+// ==========================================
+// PHASE 2: 2D DINO NINJA WARRIOR ENGINE
+// ==========================================
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+let animId = null;
+const keys = {};
+window.addEventListener("keydown", (e) => {
+keys[e.code] = true;
+if (["Space", "ArrowUp", "KeyW"].includes(e.code) && courseScreen.classList.contains("active")) {
+e.preventDefault();
+dinoJump();
+}
+});
+window.addEventListener("keyup", (e) => {
+keys[e.code] = false;
+});
+let dino = {};
+let platforms = [];
+let hazards = [];
+let movers = [];
+let springs = [];
+let goal = {};
+let cameraX = 0;
+function buildCourse(levelIdx) {
+const difficulty = levelIdx + 1;
+const courseLength = 1400 + difficulty * 180;
+platforms = [];
+hazards = [];
+movers = [];
+springs = [];
+// Starting safe ledge
+platforms.push({ x: 0, y: 310, w: 220, h: 70 });
+let cursorX = 260;
+const stepCount = 6 + Math.floor(difficulty * 0.9);
+for (let i = 0; i < stepCount; i++) {
+const gap = 75 + Math.min(95, difficulty * 4 + (i % 3) * 15);
+cursorX += gap;
+const width = Math.max(70, 145 - difficulty * 3);
+const heightY = 210 + Math.sin(i * 1.4 + levelIdx) * Math.min(85, 35 + difficulty * 3);
+if (i % 4 === 2 && difficulty >= 3) {
+// Moving Ninja Platform
+movers.push({
+baseX: cursorX,
+baseY: heightY,
+x: cursorX,
+y: heightY,
+w: width,
+h: 18,
+rangeX: i % 2 === 0 ? 55 : 0,
+rangeY: i % 2 === 1 ? 45 : 0,
+speed: 0.025 + difficulty * 0.002,
+phase: i
+});
+} else {
+platforms.push({ x: cursorX, y: heightY, w: width, h: 20 });
+// Add Ninja Spinning Blade / Spike on wider platforms in higher levels
+if (difficulty >= 2 && width >= 95 && i % 2 === 1) {
+hazards.push({
+x: cursorX + width / 2 - 12,
+y: heightY - 22,
+w: 24,
+h: 22,
+type: "spike"
+});
+}
+// Add Ninja Trampoline Spring on occasional platforms
+if (i % 5 === 3) {
+springs.push({
+x: cursorX + width - 34,
+y: heightY - 12,
+w: 26,
+h: 12
+});
+}
+}
+// Swinging Ninja Pendulum Hazard in levels 5+
+if (difficulty >= 5 && i % 3 === 1) {
+hazards.push({
+pivotX: cursorX + width + 35,
+pivotY: 40,
+length: 135 + (i % 2) * 25,
+angle: 0,
+speed: 0.03 + difficulty * 0.0015,
+phase: i,
+type: "pendulum"
+});
+}
+cursorX += width;
+}
+// Final Dojo Platform & Portal
+const finalX = cursorX + 90;
+platforms.push({ x: finalX, y: 270, w: 220, h: 110 });
+goal = { x: finalX + 110, y: 195, w: 46, h: 75 };
+resetDino();
+}
+function resetDino() {
+dino = {
+x: 60,
+y: 250,
+w: 32,
+h: 38,
+vx: 0,
+vy: 0,
+speed: 4.6,
+jumpPower: -11.2,
+jumpsLeft: 2,
+grounded: false,
+facing: 1
+};
+cameraX = 0;
+}
+function dinoJump() {
+if (dino.jumpsLeft > 0) {
+dino.vy = dino.jumpPower;
+dino.jumpsLeft--;
+dino.grounded = false;
+}
+}
+function startCourse(idx) {
+puzzleScreen.classList.remove("active");
+courseScreen.classList.add("active");
+updateHUD("Ninja Course");
+buildCourse(idx);
+stopCourseLoop();
+courseLoop();
+}
+function stopCourseLoop() {
+if (animId) cancelAnimationFrame(animId);
+}
+function failAttempt() {
+totalFalls++;
+document.getElementById("hud-falls").textContent = totalFalls;
+resetDino();
+}
+function completeLevel() {
+stopCourseLoop();
+completedLevels.add(currentLevel);
+if (currentLevel + 1 < 15) {
+maxUnlocked = Math.max(maxUnlocked, currentLevel + 1);
+loadPuzzle(currentLevel + 1);
+} else {
+updateHUD("Completed!");
+courseScreen.classList.remove("active");
+victoryScreen.classList.add("active");
+document.getElementById("final-stats").textContent =
+Total Course Falls: ${totalFalls} | All 15 Levels Cleared!;
+}
+}
+function rectsOverlap(a, b) {
+return (
+a.x < b.x + b.w &&
+a.x + a.w > b.x &&
+a.y < b.y + b.h &&
+a.y + a.h > b.y
+);
+}
+let tick = 0;
+function courseLoop() {
+tick++;
+// Horizontal movement
+if (keys["ArrowLeft"] || keys["KeyA"]) {
+dino.vx = -dino.speed;
+dino.facing = -1;
+} else if (keys["ArrowRight"] || keys["KeyD"]) {
+dino.vx = dino.speed;
+dino.facing = 1;
+} else {
+dino.vx *= 0.78;
+}
+dino.x += dino.vx;
+if (dino.x < 0) dino.x = 0;
+// Gravity
+dino.vy += 0.56;
+dino.y += dino.vy;
+dino.grounded = false;
+// Update moving platforms
+movers.forEach((m) => {
+const prevX = m.x;
+const prevY = m.y;
+m.x = m.baseX + Math.sin(tick * m.speed + m.phase) * m.rangeX;
+m.y = m.baseY + Math.cos(tick * m.speed + m.phase) * m.rangeY;
+m.dx = m.x - prevX;
+m.dy = m.y - prevY;
+});
+// Platform collisions (top landing)
+const allSurfaces = [...platforms, ...movers];
+allSurfaces.forEach((p) => {
+if (
+dino.vy >= 0 &&
+dino.x + dino.w - 6 > p.x &&
+dino.x + 6 < p.x + p.w &&
+dino.y + dino.h >= p.y &&
+dino.y + dino.h - dino.vy <= p.y + 14
+) {
+dino.y = p.y - dino.h;
+dino.vy = 0;
+dino.grounded = true;
+dino.jumpsLeft = 2;
+if (p.dx) dino.x += p.dx;
+}
+});
+// Spring pads
+springs.forEach((s) => {
+if (rectsOverlap(dino, s)) {
+dino.vy = -15.8;
+dino.jumpsLeft = 2;
+dino.grounded = false;
+}
+});
+// Hazards
+for (const h of hazards) {
+if (h.type === "spike") {
+if (rectsOverlap(dino, h)) {
+failAttempt();
+break;
+}
+} else if (h.type === "pendulum") {
+h.angle = Math.sin(tick * h.speed + h.phase) * 0.85;
+const bobX = h.pivotX + Math.sin(h.angle) * h.length;
+const bobY = h.pivotY + Math.cos(h.angle) * h.length;
+const bobBox = { x: bobX - 14, y: bobY - 14, w: 28, h: 28 };
+if (rectsOverlap(dino, bobBox)) {
+failAttempt();
+break;
+}
+}
+}
+// Lava pit fall check
+if (dino.y > canvas.height + 20) {
+failAttempt();
+}
+// Goal portal check
+if (rectsOverlap(dino, goal)) {
+completeLevel();
+return;
+}
+// Smooth camera tracking
+cameraX = Math.max(0, dino.x - 240);
+drawCourse();
+animId = requestAnimationFrame(courseLoop);
+}
+function drawDino(x, y, w, h, facing) {
+ctx.save();
+ctx.translate(x + w / 2, y + h / 2);
+ctx.scale(facing, 1);
+// Dino tail
+ctx.fillStyle = "#22c55e";
+ctx.fillRect(-w / 2 - 8, 2, 10, 8);
+// Dino body & head
+ctx.fillStyle = "#4ade80";
+ctx.fillRect(-w / 2 + 2, -h / 2 + 10, w - 6, h - 14);
+ctx.fillRect(-w / 2 + 6, -h / 2, w - 4, 15);
+// Ninja Headband (Red)
+ctx.fillStyle = "#ef4444";
+ctx.fillRect(-w / 2 + 5, -h / 2 + 3, w - 2, 4);
+ctx.fillRect(-w / 2 - 4, -h / 2 + 4, 10, 3);
+// Eye
+ctx.fillStyle = "#0f172a";
+ctx.fillRect(4, -h / 2 + 3, 4, 4);
+// Legs
+ctx.fillStyle = "#16a34a";
+const stride = Math.abs(dino.vx) > 0.5 ? Math.sin(tick * 0.35) * 4 : 0;
+ctx.fillRect(-6, h / 2 - 6 + stride, 6, 6);
+ctx.fillRect(4, h / 2 - 6 - stride, 6, 6);
+ctx.restore();
+}
+function drawCourse() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+// Subtle background dojo pillars
+ctx.fillStyle = "rgba(56, 189, 248, 0.05)";
+for (let i = 0; i < 20; i++) {
+const px = i * 260 - (cameraX * 0.3) % 260;
+ctx.fillRect(px, 0, 40, canvas.height);
+}
+ctx.save();
+ctx.translate(-cameraX, 0);
+// Static platforms
+platforms.forEach((p) => {
+ctx.fillStyle = "#334155";
+ctx.fillRect(p.x, p.y, p.w, p.h);
+ctx.fillStyle = "#38bdf8";
+ctx.fillRect(p.x, p.y, p.w, 4);
+});
+// Moving platforms
+movers.forEach((m) => {
+ctx.fillStyle = "#7c3aed";
+ctx.fillRect(m.x, m.y, m.w, m.h);
+ctx.fillStyle = "#c4b5fd";
+ctx.fillRect(m.x, m.y, m.w, 4);
+});
+// Springs
+springs.forEach((s) => {
+ctx.fillStyle = "#f59e0b";
+ctx.fillRect(s.x, s.y, s.w, s.h);
+});
+// Hazards
+hazards.forEach((h) => {
+if (h.type === "spike") {
+ctx.fillStyle = "#ef4444";
+ctx.beginPath();
+ctx.moveTo(h.x, h.y + h.h);
+ctx.lineTo(h.x + h.w / 2, h.y);
+ctx.lineTo(h.x + h.w, h.y + h.h);
+ctx.closePath();
+ctx.fill();
+} else if (h.type === "pendulum") {
+const bobX = h.pivotX + Math.sin(h.angle) * h.length;
+const bobY = h.pivotY + Math.cos(h.angle) * h.length;
+ctx.strokeStyle = "#94a3b8";
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(h.pivotX, h.pivotY);
+ctx.lineTo(bobX, bobY);
+ctx.stroke();
+ctx.fillStyle = "#ef4444";
+ctx.beginPath();
+ctx.arc(bobX, bobY, 15, 0, Math.PI * 2);
+ctx.fill();
+}
+});
+// Goal Dojo Portal
+ctx.fillStyle = "#fbbf24";
+ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
+ctx.fillStyle = "#fef08a";
+ctx.fillRect(goal.x + 8, goal.y + 8, goal.w - 16, goal.h - 8);
+// Dino Ninja Character
+drawDino(dino.x, dino.y, dino.w, dino.h, dino.facing);
+ctx.restore();
+// Lava floor glow
+ctx.fillStyle = "#dc2626";
+ctx.fillRect(0, canvas.height - 10, canvas.width, 10);
+}
+function resetGame() {
+currentLevel = 0;
+maxUnlocked = 0;
+completedLevels.clear();
+totalFalls = 0;
+loadPuzzle(0);
+}
+// Boot Level 1
+loadPuzzle(0);
+<script>
+<body>
+<html>
